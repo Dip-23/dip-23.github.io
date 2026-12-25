@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041610">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="挥一挥手，让雪橇绕着圣诞树飞一圈。穿过星河和雪花，在流星划过时许个愿。">
+<meta property="og:title" content="Merry Christmas · 星雪来信">
+<meta property="og:description" content="送你一棵会变成银河的圣诞树。">
+<meta name="author" content="QI">
+<meta property="og:site_name" content="QI · 星雪来信">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dip-23.github.io/">
+<meta property="og:image" content="https://dip-23.github.io/christmas.jpg">
+<meta property="og:image:alt" content="雪夜小镇上空，金色的驯鹿拉着雪橇绕过圣诞树">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dip-23.github.io/">
+<title>Merry Christmas · 星雪来信 | QI</title>
+<link rel="icon" href="star.svg" type="image/svg+xml">
+<link rel="preload" href="holly.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="night.css">
+<script src="control.js" defer></script>
+<script src="shaders.js" defer></script>
+<script src="renderer.js" defer></script>
+<script type="module" src="night.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="tree" viewBox="0 0 24 24"><path d="m12 2-5.6 7.4h3l-5 5.3h3.7L3 20h18l-5.1-5.3h3.7l-5-5.3h3zM12 20v2"/></symbol>
+<symbol id="galaxy" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="11" ry="4.4"/><path d="M6.8 12a5.2 5.2 0 0 1 10.4 0M16.3 14.9a5.2 5.2 0 0 1-8.6 0"/></g><path d="M5 3v4M3 5h4m12 12v4m-2-2h4"/></symbol>
+<symbol id="snow" viewBox="0 0 24 24"><path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 17.5l19-11M2.7 10l4-1.1-1-4M18.3 19l-1-4 4-1M5.7 19l1-4-4-1M21.3 10l-4-1.1 1-4"/></symbol>
+<symbol id="shoot" viewBox="0 0 24 24"><path d="M8.4 10.9c2.9.5 3.7 1.3 4.3 4.3.6-3 1.4-3.8 4.3-4.3-2.9-.6-3.7-1.4-4.3-4.4-.6 3-1.4 3.8-4.3 4.4Z" transform="translate(4 -4)"/><path d="m12.5 10.5-9 9M11 16l-5.8 5.8M8 12.3 2 18"/></symbol>
+<symbol id="palm" viewBox="0 0 24 24"><path d="M7.2 14V5.4a1.38 1.38 0 0 1 2.76 0V11 3.3a1.4 1.4 0 0 1 2.8 0V11 4.2a1.38 1.38 0 0 1 2.76 0v7.4-5a1.4 1.4 0 0 1 2.8 0v7.6c0 4.9-2.3 7.5-6.5 7.5-3.6 0-5.2-2.4-6.7-5.1L3.3 13c-.9-1.9 1.4-3.2 2.6-1.1L7.2 14Z" transform="translate(.75 .2)"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M12 4 6.7 8.5H3v7h3.7L12 20zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M12 4 6.7 8.5H3v7h3.7L12 20zM16 8.5a5 5 0 0 1 0 7m3-10a9.3 9.3 0 0 1 0 13"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+</defs></svg>
+<main id="scene" aria-label="圣诞树互动作品">
+  <div class="sky"></div>
+  <div class="stage" aria-hidden="true">
+    <img id="poster" src="holly.webp" alt="" fetchpriority="high">
+    <canvas id="world" width="1280" height="720"></canvas>
+  </div>
+  <div class="haze"></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <h1><img src="merry.svg" alt="Merry Christmas" id="greeting"><img src="let-it-snow.svg" alt="Let it Snow" id="snowtitle"></h1>
+</main>
+<header>
+  <button class="signature" id="openLetter" title="打开 QI 的圣诞来信" aria-haspopup="dialog" aria-label="星雪来信，打开 QI 的圣诞来信"><svg class="crest" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 0Q19 16 31 18Q19 19 18 36Q17 19 5 18Q17 16 18 0Z"/><path d="M7 7 29 29M29 7 7 29" stroke="currentColor" stroke-width="1"/><circle cx="18" cy="18" r="12" fill="none" stroke="currentColor" stroke-width=".5"/></svg><span>星雪来信<small>FROM &nbsp; QI</small></span></button>
+  <div class="tools">
+    <button id="sound" aria-label="开启声音" title="开启声音" aria-pressed="false"><svg><use href="#mute"/></svg></button>
+    <button id="hand" aria-label="开启摄像头手势" title="开启摄像头手势" aria-pressed="false"><svg><use href="#palm"/></svg></button>
+    <button id="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+  </div>
+</header>
+<footer>
+  <button id="palette" title="切换至冰蓝" aria-label="切换至冰蓝" class="side"><span class="orb"></span><span>换色</span></button>
+  <nav aria-label="场景">
+    <button aria-pressed="true" data-scene="0"><svg><use href="#tree"/></svg>圣诞树</button>
+    <button aria-pressed="false" data-scene="1"><svg><use href="#galaxy"/></svg>星河</button>
+    <button aria-pressed="false" data-scene="2"><svg><use href="#snow"/></svg>雪花</button>
+  </nav>
+  <button id="wish" class="side" title="召唤流星" aria-label="许个愿，召唤流星"><svg><use href="#shoot"/></svg><span>许个愿</span></button>
+</footer>
+<div role="status" id="notice" aria-live="polite"></div>
+<noscript>请开启浏览器的 JavaScript 来体验星雪来信。</noscript>
+<dialog id="letter" aria-labelledby="toYou">
+  <article>
+    <button id="closeLetter" aria-label="收起信件"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="postmark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#tree"/></svg><span>25 DEC</span></div>
+    <p class="date">星雪来信 &nbsp; / &nbsp; NO. 01</p>
+    <h2 id="toYou">给拆开这封信的你</h2>
+    <p>我用 TouchDesigner 种了棵圣诞树。<br>把它搬到网页上，<br>你那边也能下雪了。</p>
+    <p class="sign">Merry Christmas, <i>QI</i></p>
+    <div class="send"><button id="copyLink"><svg viewBox="0 0 24 24"><path d="M2.5 5.5h19v13h-19zM3 6l9 7 9-7"/></svg><span>复制作品链接</span></button>
+    <a href="https://github.com/Dip-23" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    <span id="copied" role="status" aria-live="polite"></span>
+  </article>
+</dialog>
+<script src="letter.js"></script>
+</body>
+</html>
