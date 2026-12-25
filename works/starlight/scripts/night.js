@@ -3,12 +3,12 @@ const scene=$('scene'),world=$('world'),poster=$('poster'),dust=$('dust'),fx=dus
 const hand=$('hand'),sound=$('sound'),full=$('full'),swatch=$('palette'),wish=$('wish');
 const labels=[...document.querySelectorAll('[data-scene]')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const music=new Audio();music.loop=true;music.preload='none';music.volume=.77;music.src='frostletter.mp3';
+const music=new Audio();music.loop=true;music.preload='none';music.volume=.77;music.src='audio/frostletter.mp3';
 let playing=false, choice=false, visible=true, musicEpoch=0;
 const clips=new Map();
 function playFx(name){
  if(!playing||!visible)return;
- if(!clips.has(name))clips.set(name,new Audio(''+name+'.mp3'));
+ if(!clips.has(name))clips.set(name,new Audio('audio/'+name+'.mp3'));
  const clip=clips.get(name);clip.volume=.68;clip.currentTime=0;clip.play().catch(()=>{});
 }
 function icon(button,title,symbol){
@@ -49,7 +49,7 @@ hand.onclick=async()=>{
  }
  handleStatus('loading','正在准备手势识别…');
  try{
-   const {HandInput}=await import('./hand.js');
+   const {HandInput}=await import('../../../shared/hands/hand.js');
    if(tag!==session)return;
    if(!input)input=new HandInput({onPoints(points){
        pending=points;control.aspect=input.aspect;
@@ -105,7 +105,7 @@ function updateUI(){
  body.classList.toggle('blue',blue);
  icon(swatch,blue?'切换至松绿':'切换至冰蓝');
  if(!loaded){
-   const path=[blue?'blue.webp':'holly.webp','sky.webp','ice.webp'][n];
+   const path=[blue?'images/blue.webp':'images/holly.webp','images/sky.webp','images/ice.webp'][n];
    if(poster.getAttribute('src')!==path)poster.src=path;
    poster.style.filter=n&&!blue?'hue-rotate(-54deg)':'';
  }

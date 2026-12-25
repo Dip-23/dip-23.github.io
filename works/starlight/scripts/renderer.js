@@ -108,8 +108,8 @@
       const g=this.gl, src=window.CarolGLSL;
       if(!src)throw Error('Load shaders.js before renderer.js');
       const village=new Image();
-      village.src='village_uhd.png';
-      const assets=await Promise.all([raw('stride_hi.bin',1024,768),raw('stride_lo.bin',1024,768),raw('weave.bin',1024,48),village.decode()]);
+      village.src='images/village_uhd.png';
+      const assets=await Promise.all([raw('data/stride_hi.bin',1024,768),raw('data/stride_lo.bin',1024,768),raw('data/weave.bin',1024,48),village.decode()]);
       if(this.disposed || g.isContextLost())throw Error('Renderer no longer available');
       this.tree=this.program(src.firVert,src.firFrag,'tree');
       this.sleigh=this.program(src.sleighVert,src.sleighFrag,'sleigh');
