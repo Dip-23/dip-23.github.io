@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>瓷艺坊 · 御窑初遇</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:grid;place-items:center;background:#0e0a07;color:#fff3cd;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#stage{position:relative;isolation:isolate;width:min(100vw,216.533333vh);aspect-ratio:812/375;overflow:hidden;touch-action:none;container-type:inline-size;user-select:none;outline:none}
+@supports(height:100dvh){#stage{width:min(100vw,216.533333dvh)}}
+.layer,.still,.surface,.ink,.light{position:absolute;inset:0;width:100%;height:100%}
+.still,.ink,.light{pointer-events:none;display:block}.still{object-fit:contain;-webkit-user-drag:none}.ink{overflow:visible}
+button{position:absolute;appearance:none;font:inherit;color:inherit;background:transparent;border:0;padding:0;border-radius:1.65cqw;cursor:pointer;transition:background-color .25s,box-shadow .25s,transform .25s}
+button:focus-visible,.hint button{outline:1px solid #fff4bc;outline-offset:-1px;box-shadow:inset 0 0 0 .25cqw #aa5e2c,0 0 .85cqw #ffce8e8c}
+button:active{transform:scale(.985);background-color:#ffe1ac20}
+button[data-drag]{cursor:grab;touch-action:none}
+button[data-drag]:active{cursor:grabbing;transform:none;background:transparent}
+button.round{border-radius:50%}button.pill{border-radius:30cqw}
+@media(hover:hover){button:hover:not([data-drag]){box-shadow:inset 0 0 0 .11cqw #fff1c172,inset 0 0 1.8cqw #f9d38332,0 0 1cqw #edc77745;background-color:#ffdc7908}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#message{position:absolute;left:50%;top:77%;transform:translate(-50%,-50%);background:#2b180ef2;border:1px solid #ddbb81aa;box-shadow:0 .45cqw 2cqw #1309002e;border-radius:6cqw;padding:1.2cqw 2.65cqw;text-align:center;font-size:1.8cqw;letter-spacing:.06em;line-height:1.35;white-space:nowrap;pointer-events:none;z-index:5}
+#message:empty{display:none}
+.meter{position:absolute;height:2.14%;width:25.1%;left:68.97%;top:63%;overflow:hidden;border-radius:2cqw;background:#675344}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#dcb57d,#ffe3a2);transform-origin:left}
+.percent{position:absolute;display:flex;align-items:center;justify-content:flex-end;right:5.65%;width:7%;top:54.1%;height:5%;background:linear-gradient(90deg,transparent,#1d110bf7 27%);font:1.6cqw Arial;color:#fff0ca}
+#stage.busy .surface{pointer-events:none}
+.shard{position:absolute;pointer-events:none;width:100%;height:100%;inset:0;clip-path:polygon(68.6% 38.2%,75.6% 38.2%,74.4% 40.4%,73.75% 44%,73.7% 50%,74.1% 55.9%,70.2% 55.9%,70.6% 50%,70.55% 44%,69.9% 40.4%)}
+.counter{position:absolute;display:grid;place-items:center;height:6.8%;text-align:center;background:#29190ff5;font-size:1.72cqw;font-variant-numeric:tabular-nums;color:#ffeac7;border-radius:.3cqw;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="stage" tabindex="-1" aria-label="瓷艺坊交互原型">
+  <output id="message" aria-live="polite"></output>
+</main>
+<script>
+'use strict';
+const stage=document.querySelector('#stage'),message=document.querySelector('#message');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const W=812,H=375,path=n=>'ming/'+String(n).padStart(2,'0')+'.png.webp';
+const titles=['','瓷艺坊','拉坯完成','施釉完成','制瓷手记','瓷坊主页','切换朝代','器型谱','拼瓷','明清窑路','器物志','备料','收颈提坯','刻一枝莲','刷上白釉','添柴烧制','开窑鉴瓷','入藏成功','知识问答','商城','拍卖会','举牌报价','创意工坊','陶艺对决','折枝莲纹','暗花牡丹梅瓶','甜白釉玉壶春瓶','白釉莲花盖罐','弦纹描金','器形复原','莲纹已成','窑火已歇','举牌成功','兑换成功','点券补给','点券到账'];
+const cache=new Map(),historyStack=[];
+let current=0,layer=null,surface=null,waiting=false,sequence=0,timer,gesture,notice;
+const saved={redeemed:false,tickets:false,bid:false,winning:false,free:24,collection:26};
+const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>v*v*(3-2*v);
+function node(tag,cls,parent){const el=document.createElement(tag);el.className=cls;parent.append(el);return el}
+function pos(el,x,y,w,h){Object.assign(el.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return el}
+function note(text,ms=1750){clearTimeout(notice);message.textContent=text;if(text)notice=setTimeout(()=>{message.textContent=''},ms)}
+function photo(n){
+  let image=cache.get(n);
+  if(!image){
+    image=new Image(3248,1500);image.className='still';image.alt=titles[n];image.draggable=false;
+    image.decoding='async';image.src=path(n);cache.set(n,image);
+  }else{cache.delete(n);cache.set(n,image)}
+  if(cache.size>7)cache.delete(cache.keys().next().value);
+  return image;
+}
+function warm(n){
+  const links={1:[5],5:[9,6,22],6:[9],9:[7],7:[8],8:[29,10],29:[11],11:[12],12:[2],2:[13],13:[30],30:[14],14:[3],3:[15],15:[31],31:[16],16:[17],17:[26],25:[26,27],26:[25,27],27:[26,25],19:[33,20],20:[21],21:[32],22:[18,24,23],24:[28],28:[24],34:[35]};
+  for(const id of links[n]||[])photo(id);
+}
+function setBusy(v){waiting=v;stage.classList.toggle('busy',v)}
+function tween(duration,frame,done){
+  const token=sequence,start=performance.now();
+  function tick(time){
+    if(token!==sequence)return;
+    const x=reduced.matches?1:clamp((time-start)/duration);
+    frame(ease(x),x);
+    if(x<1)requestAnimationFrame(tick);else done?.();
+  }
+  tick(start);
+}
+function activate(target){
+  if(waiting)return;
+  if(typeof target==='number')show(target);
+  else target();
+}
+function hot(label,x,y,w,h,target,cls='',drag=''){
+  const el=pos(node('button',cls,surface),x,y,w,h);el.type='button';el.setAttribute('aria-label',label);
+  if(drag)el.dataset.drag=drag;
+  el.addEventListener('click',e=>{if(!drag||!e.detail)activate(target)});
+  return el;
+}
+function back(){
+  if(waiting)return;
+  if(current===1){if(parent!==window)parent.postMessage('case-exit','*');return}
+  show(historyStack.pop()||(current===5?1:5),'back');
+}
+async function show(n,mode='next'){
+  if(!titles[n]||n===current)return;
+  clearTimeout(timer);note('');gesture=null;const tick=++sequence;
+  setBusy(true);
+  const pic=photo(n);
+  try{await pic.decode()}catch{
+    if(sequence!==tick)return;
+    cache.delete(n);setBusy(false);note('画面载入失败，请重试');
+    if(!current)setTimeout(()=>{if(!current)show(1)},1800);
+    return;
+  }
+  if(sequence!==tick)return;
+  if(mode==='home'||n===5){historyStack.length=0;if(n===5)historyStack.push(1)}
+  else if(mode==='next'&&current)historyStack.push(current);
+  if(historyStack.length>45)historyStack.splice(1,1);
+  const prior=layer,last=current;
+  if(prior){prior.inert=true;prior.classList.remove('layer');Object.assign(prior.style,{position:'absolute',inset:0})}
+  layer=node('div','layer',stage);layer.dataset.screen=n;current=n;
+  stage.dataset.screen=n;stage.setAttribute('aria-label','瓷艺坊 · '+titles[n]);
+  layer.append(pic);surface=node('div','surface',layer);build(n);
+  const focused=document.activeElement;
+  if(focused!==document.body&&prior?.contains(focused))stage.focus({preventScroll:true});
+  const finish=()=>{
+    prior?.remove();layer.style.opacity='';setBusy(false);warm(n);
+  };
+  if(!prior){finish();return}
+  // 在原画之间交叠转场。原图始终按设备像素比例绘制。
+  const close=[25,26,27].includes(n)&&[25,26,27].includes(last)||[24,28].includes(n)&&[24,28].includes(last);
+  tween(close?175:248,a=>{layer.style.opacity=a},finish);
+}
+function account(n){
+  function counter(x,w,s){const e=pos(node('span','counter',surface),x,21,w,25);e.textContent=s}
+  if(saved.tickets)counter(701,38,'180');
+  if(saved.redeemed||saved.winning)counter(455,65,(23234-600*saved.redeemed+99*saved.winning).toLocaleString('en-US'));
+  if(saved.winning)counter(598,26,'35');
+}
+function cycle(step){
+  if(waiting)return;
+  if(current>=25&&current<=27)show(25+(current-25+step+3)%3,'swap');
+  else if(current===24||current===28)show(current===24?28:24,'swap');
+}
+function build(n){
+  const home=()=>show(5,'home'),lock=()=>note('本次开放明清御窑 · 玉壶春瓶');
+  const action=(label,to)=>hot(label,560,278,172,49,to,'pill');
+  if(n!==1&&n!==5&&n!==17)hot('返回',22,14,47,47,back,'round');
+  if([11,12,2,13,30,14,3,15,31].includes(n)){
+    const phases=[11,12,13,14,15],currentStep=[[11],[12,2],[13,30],[14,3],[15,31]].findIndex(arr=>arr.includes(n));
+    ['备料','拉坯','刻花','施釉','烧制'].forEach((name,i)=>{
+      if(i!==currentStep)hot(name,217+i*75,20,74,37,i<currentStep?phases[i]:()=>note('请先完成'+['备料','拉坯','刻花','施釉','烧制'][currentStep]),'pill');
+    });
+  }
+  switch(n){
+    case 1:hot('轻触入坊',125,269,165,48,5,'pill');break;
+    case 5:
+      account(n);
+      hot('朝代',17,73,65,73,6);hot('手记',17,147,65,73,4);hot('问答',17,221,65,72,18);
+      hot('点券补给',640,14,148,41,()=>show(saved.tickets?35:34),'pill');
+      hot('自由制作',529,77,121,161,()=>show(saved.free));hot('陶艺对决',663,77,125,161,23);
+      hot('白瓷制作',528,249,260,99,9);
+      ['商城','藏品','器型谱','拍卖会','创意工坊'].forEach((t,i)=>hot(t,20+i*96,299,96,71,()=>show([19,saved.collection,7,20,22][i])));
+      break;
+    case 6:
+      hot('展开窑图',48,274,172,50,9,'pill');
+      ['唐','宋','元','明清'].forEach((t,i)=>hot(t,356+i*107,277,98,46,i===3?9:lock));break;
+    case 9:
+      hot('切换朝代',659,15,130,45,6,'pill');hot('瓷土埠',74,222,117,85,()=>note('瓷土埠 · 取土已完成'));
+      hot('练泥坊',283,102,114,84,()=>note('练泥坊 · 炼泥已完成'));hot('御窑厂',530,140,114,85,7);
+      hot('选择器型',609,296,170,46,7);break;
+    case 7:
+      hot('玉壶春瓶',28,80,108,192,8);
+      ['牡丹纹梅瓶','莲花盖罐','龙纹渣斗'].forEach((t,i)=>hot(t,144+i*117,80,106,238,lock));hot('拼合器样',536,265,170,47,8);break;
+    case 8:
+      hot('把瓶口拖至缺口或轻点归位',530,120,111,111,()=>craft('puzzle'),'round','puzzle');
+      hot('补齐瓶口',226,73,70,73,()=>craft('puzzle'));hot('查看器物',515,299,141,45,10);break;
+    case 10:hot('返回器样',480,275,172,48,back);break;
+    case 29:hot('准备材料',499,230,173,48,11);hot('查看器物',514,286,143,44,10);break;
+    case 11:action('开始拉坯',12);break;
+    case 12:case 13:case 14:case 15:{
+      const [kind,title,x,y,w,h]=({
+        12:['pull','向上提坯',121,77,311,226],13:['etch','沿线刻花',258,69,137,211],
+        14:['glaze','向下刷釉',207,70,192,225],15:['fire','添一把柴',205,130,181,169]
+      })[n];
+      hot(title,x,y,w,h,()=>craft(kind),'',kind);action(title,()=>craft(kind));break;
+    }
+    case 2:action('开始刻花',13);break;
+    case 30:action('开始施釉',14);break;
+    case 3:action('前往窑炉',15);break;
+    case 31:action('开窑取瓷',16);break;
+    case 16:
+      hot('收入藏品',488,259,174,50,()=>{saved.collection=26;saved.winning=true;show(17)});
+      hot('再制一件',675,260,109,47,7);break;
+    case 17:hot('查看藏品',488,278,174,50,26);hot('返回主页',675,278,108,50,home);break;
+    case 4:hot('试一试',518,276,175,51,13);break;
+    case 18:
+      ['直口，短颈','敞口，浅腹','撇口，细颈，垂腹','小口，丰肩'].forEach((t,i)=>{
+        const btn=hot(t,337+225*(i%2),180+64*Math.floor(i/2),209,53,()=>{
+          btn.style.boxShadow='inset 0 0 0 .3cqw '+(i===2?'#60804d':'#ae4125');
+          if(i===2){note('答对了 · 撇口，细颈，垂腹');setBusy(true);timer=setTimeout(()=>show(10,'swap'),950)}
+          else{note('再看看瓶口和瓶颈的形状');setTimeout(()=>btn.style.boxShadow='',900)}
+        });
+      });break;
+    case 19:
+      account(n);hot('兑换展台',460,282,174,51,()=>{saved.redeemed=true;show(33,'swap')});
+      hot('去拍卖会',646,282,121,50,20);break;
+    case 20:
+      hot('参与竞拍',470,277,173,51,()=>show(saved.bid?32:21));hot('逛商城',657,279,110,48,19);break;
+    case 21:hot('确认举牌',472,278,173,50,()=>{saved.bid=true;show(32,'swap')});hot('再看看',659,279,106,49,back);break;
+    case 22:
+      ['知识问答','自由制作','陶艺对决'].forEach((t,i)=>hot(t,20+i*268,79,235,272,()=>show([18,saved.free,23][i])));break;
+    case 23:hot('继续刻花',319,276,174,49,13);break;
+    case 24:case 28:
+      hot('刻莲纹',491,206,123,56,()=>show(24,'swap'));hot('描金线',628,206,126,56,()=>show(28,'swap'));
+      hot(n===24?'试刻莲纹':'保存试样',491,292,173,49,n===24?13:()=>{saved.free=28;note('弦纹描金试样已保存')});
+      hot('返回',678,292,81,48,back);break;
+    case 25:case 26:case 27:
+      saved.collection=n;
+      ['暗花牡丹梅瓶','甜白釉玉壶春瓶','白釉莲花盖罐'].forEach((t,i)=>hot(t,471+96*i,203,81,76,()=>show(25+i,'swap')));
+      hot('前往窑场',470,302,173,47,9);hot('回到瓷坊',657,302,111,47,home);break;
+    case 32:hot('返回瓷坊',472,278,172,51,home);hot('逛商城',656,279,109,49,19);break;
+    case 33:hot('查看藏品',460,278,172,50,()=>show(saved.collection));hot('去拍卖会',646,279,121,49,20);break;
+    case 34:hot('模拟充值',508,276,175,52,()=>{saved.tickets=true;show(35,'swap')});break;
+    case 35:hot('返回主页',449,278,171,51,home);hot('去商城',638,278,104,51,19);break;
+  }
+}
+
+// 手势以 812 × 375 的逻辑坐标计算，与 4 倍设计稿的采样无关。
+const endState={puzzle:29,pull:2,etch:30,glaze:3,fire:31};
+function point(event){
+  const r=stage.getBoundingClientRect();
+  return {x:W*(event.clientX-r.left)/r.width,y:H*(event.clientY-r.top)/r.height};
+}
+function vector(root,tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const key in attrs)el.setAttribute(key,attrs[key]);
+  root.append(el);return el;
+}
+function effect(kind){
+  const host=node('div','light',layer);
+  let bar,value,shard,stroke,trail,veil,ember;
+  if(kind==='puzzle'){
+    const mask=pos(node('div','',host),551,140,69,75);
+    mask.style.cssText+=';background:radial-gradient(closest-side,#724832,#69442e 84%,transparent);border-radius:45%';
+    shard=layer.querySelector('img').cloneNode();shard.className='shard';shard.alt='';host.append(shard);
+  }else{
+    const meter=node('div','meter',host);
+    bar=node('i','',meter);value=node('span','percent',host);
+    if(kind==='fire'){
+      meter.style.top='61%';value.style.top='53%';
+      ember=pos(node('div','',host),154,69,291,260);
+      ember.style.background='radial-gradient(closest-side,#ffe285ce,#ff7a1777 47%,transparent)';
+      ember.style.mixBlendMode='screen';
+    }else if(kind==='etch'){
+      const svg=vector(host,'svg',{class:'ink',viewBox:'0 0 812 375'});
+      const line='M347 205 Q333 204 323 195 Q315 190 319 181 Q327 184 323 195 Q337 190 339 184 Q341 194 328 201 M323 198 Q310 184 298 184 Q300 194 312 198 Q305 196 298 195 Q302 206 323 205 L320 234 M320 223 Q307 212 300 212 Q306 222 320 223 M321 218 Q335 206 344 210 Q335 222 321 218';
+      stroke=vector(svg,'path',{d:line,fill:'none',stroke:'#8c5624','stroke-width':1.6,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':1});
+      trail=vector(svg,'circle',{r:3,fill:'#fff8bd',style:'filter:drop-shadow(0 0 2px #ffb247)'});
+    }else{
+      veil=pos(node('div','',host),0,0,0,0);
+      veil.style.cssText+=';height:2.7%;border-radius:50%;box-shadow:0 0 1.4cqw #ffe7a0, inset 0 0 0 .15cqw #fff8d9;mix-blend-mode:screen';
+    }
+  }
+  return {host,set(v,x,y){
+    if(shard){
+      shard.style.transform='translate('+((x??(586-v*325))-586)*100/W+'%,'+((y??(175-v*65))-175)*100/H+'%)';
+    }else{
+      const progress=kind==='fire'?.35+.65*v:v;
+      bar.style.transform='scaleX('+progress+')';value.textContent=Math.round(progress*100)+'%';
+      if(stroke){
+        stroke.style.strokeDashoffset=1-v;
+        const point=stroke.getPointAtLength(v*stroke.getTotalLength());
+        trail.setAttribute('cx',point.x);trail.setAttribute('cy',point.y);
+      }else if(veil){
+        const up=kind==='pull';
+        const py=up?219-115*v:117+141*v;
+        const width=up?90-55*v:54+55*Math.sin((v-.14)*Math.PI);
+        pos(veil,(up?324:327)-width/2,py,width,9);
+      }else if(ember)ember.style.opacity=(1-v)*(.47+.25*Math.sin(v*18)+.18*Math.sin(v*29));
+    }
+  }};
+}
+function craft(kind,active=null){
+  if(waiting||!endState[kind])return;
+  setBusy(true);
+  const fx=active?.fx||effect(kind),start=active?.v||0;
+  const time=kind==='fire'?1160:active?215:kind==='puzzle'?460:680;
+  tween(time,v=>{
+    const amount=start+(1-start)*v;
+    if(kind==='puzzle'&&active)fx.set(amount,active.tx+(261-active.tx)*v,active.ty+(110-active.ty)*v);
+    else fx.set(amount);
+  },()=>show(endState[kind]));
+}
+stage.addEventListener('pointerdown',e=>{
+  if(waiting||e.button!==0||!e.isPrimary)return;
+  const kind=e.target.dataset.drag;
+  const swipe=!kind&&!e.target.closest('button')&&[24,25,26,27,28].includes(current);
+  if(!kind&&!swipe)return;
+  const a=point(e);
+  gesture={id:e.pointerId,a,kind,swipe,v:0,tx:586,ty:175};
+  e.target.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+  const g=gesture;
+  if(!g||e.pointerId!==g.id||g.swipe||g.kind==='fire')return;
+  const p=point(e),dx=p.x-g.a.x,dy=p.y-g.a.y;
+  if(!g.fx&&Math.hypot(dx,dy)<4)return;
+  if(!g.fx)g.fx=effect(g.kind);
+  if(g.kind==='puzzle'){
+    g.tx=586+dx;g.ty=175+dy;
+    g.v=clamp(1-Math.hypot(g.tx-261,g.ty-110)/332);
+    g.fx.set(g.v,g.tx,g.ty);
+  }else{
+    g.v=g.kind==='etch'?clamp(Math.max(g.v,Math.hypot(dx,dy)/50)):clamp((g.kind==='pull'?-dy:dy)/102);
+    g.fx.set(g.v);
+  }
+});
+stage.addEventListener('pointerup',e=>{
+  const g=gesture;
+  if(!g||e.pointerId!==g.id)return;
+  gesture=null;
+  const p=point(e),dx=p.x-g.a.x,dy=p.y-g.a.y;
+  if(g.swipe){if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy))cycle(dx<0?1:-1);return}
+  if(!g.fx){craft(g.kind);return}
+  const reached=g.kind==='puzzle'?g.v>.72:g.v>.42;
+  if(reached){craft(g.kind,g);return}
+  if(Math.hypot(dx,dy)<12){g.fx.host.remove();craft(g.kind);return}
+  g.fx.host.remove();
+  note(({puzzle:'将瓶口移至左侧虚线处',pull:'沿瓶颈向上提拉',etch:'沿着花瓣的虚线移动',glaze:'从上往下刷釉'})[g.kind]);
+});
+function cancel(e){if(!gesture||e.pointerId!==gesture.id)return;gesture.fx?.host.remove();gesture=null}
+stage.addEventListener('pointercancel',cancel);stage.addEventListener('lostpointercapture',cancel);
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();if(parent!==window)parent.postMessage('case-exit','*');else back();return}
+  if(e.key==='Backspace'){e.preventDefault();back()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')cycle(e.key==='ArrowLeft'?-1:1);
+  if(e.key==='?'&&!e.repeat)stage.classList.toggle('hint');
+  if(e.key==='Enter'&&current===1&&!e.target.closest('button'))activate(5);
+});
+show(1);
+</script>
+</body>
+</html>

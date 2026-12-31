@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NICE LAB · 两分钟元气计划</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ice:#eaf2ff;--ink:#101936;--blue:#3b65f5;--sub:#3152b9;--soft:#d8e6ff;--lime:#e1fd60;--shade:#4b5770}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;margin:0;background:#0c0b0b}
+body{font:14px/1.4 Arial,"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);user-select:none}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:none;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sub);outline-offset:1px}
+#device{position:absolute;width:375px;height:812px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:var(--ice);touch-action:none;isolation:isolate;container-type:size}
+#art,#active,#states,#touch,.picture{position:absolute;inset:0;width:100%;height:100%}
+#art{display:block;pointer-events:none}
+#states,#touch{pointer-events:none}
+#touch button{position:absolute;pointer-events:auto;border-radius:14px}
+#touch button:active{background:#10193612}
+#touch button[aria-pressed=true]:focus-visible{outline-color:#0d2ba3}
+#touch.hints button{background:#537cf51c;box-shadow:inset 0 0 0 1px #1c48c4aa}
+.field{display:flex;align-items:center;position:absolute;white-space:pre-line;line-height:1.34;font-weight:600}
+.pill{border-radius:42px;justify-content:center;font-size:16px}
+.token{border-radius:50%;justify-content:center}
+.option{border-radius:15px;justify-content:center;text-align:center;line-height:1.55}
+.rule{border-top:1px solid #d5dfef}
+#notice{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);max-width:338px;width:max-content;bottom:130px;font-size:13px;line-height:1.5;padding:10px 17px;background:#101936ed;color:#fff;border-radius:22px;text-align:center;z-index:6}
+#sheet{position:absolute;inset:0;z-index:5;background:#10193670}
+#sheet .panel{position:absolute;left:20px;right:20px;top:198px;padding:17px 15px 20px;border-radius:25px;background:var(--ice)}
+#sheet h2{margin:0 0 16px;font-size:19px;line-height:33px}
+#sheet .panel button{display:block;width:100%;height:54px;margin-top:5px;border-radius:28px;background:var(--soft);color:var(--sub);font-size:15px;font-weight:700}
+#sheet .panel .selected{background:var(--blue);color:#fff}
+#sheet .panel .dismiss{position:absolute;right:13px;top:15px;margin:0;width:42px;height:42px;font-size:24px;font-weight:400;background:transparent;color:var(--ink)}
+#sheet button:active{filter:brightness(.94)}
+#sheet .panel p{color:#4b5770;font-size:12px;text-align:center;margin:18px 0 0}
+#sheet .short{top:230px}
+#sheet .short button{height:48px}
+#sheet .short .dismiss{height:42px}
+#sheet button:focus-visible{outline-offset:-2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#notice:not([hidden]),.panel{animation:rise .18s ease-out}@keyframes rise{from{opacity:0;translate:0 5px}}}
+</style>
+</head>
+<body>
+<main id="device" aria-label="NICE LAB 小程序交互演示" data-state="01">
+ <div id="active">
+  <img id="art" src="screens/01.png.webp" width="375" height="812" draggable="false" alt="今日">
+  <div id="states"></div>
+  <div id="touch"></div>
+ </div>
+ <div id="sheet" hidden></div>
+ <div id="notice" role="status" hidden></div>
+</main>
+<script>
+'use strict';
+// Buttons use the Figma frame's 375 × 812 coordinates. All data is ephemeral.
+const boards={"10":{"title":"分区计时 A","hits":[["ChevronLeft",9,43,44,44],["Pause",20,639,60,60],["切换分区",92,639,263,60],["提前结束",76,716,223,52]]},"11":{"title":"已暂停 · 提前结束","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,654,335,54],["两分钟 / 次级操作",20,718,335,54]]},"12":{"title":"今日完成 · 领取元气","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,636,335,54],["两分钟 / 核心操作",20,636,335,54],["两分钟 / 次级操作",20,703,335,54]]},"13":{"title":"研究所 · 成分手记","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,706,335,54]]},"14":{"title":"系列对比","hits":[["ChevronLeft",9,43,44,44],["清火护龈",20,194,162,230],["抗敏护龈",193,194,162,230],["两分钟 / 次级操作",20,710,161,54],["两分钟 / 核心操作",193,710,162,54]]},"15":{"title":"产品详情 · 切换规格","hits":[["ChevronLeft",9,43,44,44],["ShoppingCart",293,126,44,44],["清火护龈 120 g",20,542,162,52],["抗敏护龈 140 g",193,542,162,52],["看看成分区别",20,610,335,58],["两分钟 / 次级操作",20,706,157,54],["两分钟 / 核心操作",188,706,167,54]]},"16":{"title":"购物车 · 数量调整","hits":[["ChevronLeft",9,43,44,44],["Minus",220,280,42,42],["Plus",297,280,42,42],["移除这件商品",20,362,335,58],["结算可用优惠",20,424,335,58],["两分钟 / 核心操作",20,706,335,54],["两分钟 / 核心操作",20,706,335,54]]},"17":{"title":"订单确认 · 地址与用券","hits":[["ChevronLeft",9,43,44,44],["收货地址",20,110,335,99],["优惠券选择",20,392,335,57],["两分钟 / 核心操作",20,662,335,54],["两分钟 / 次级操作",20,725,335,54]]},"18":{"title":"支付结果 · 重试或查单","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,630,335,54],["两分钟 / 次级操作",20,694,335,54],["两分钟 / 核心操作",20,630,335,54],["两分钟 / 次级操作",20,694,335,54]]},"19":{"title":"登录与隐私","hits":[["ChevronLeft",9,43,44,44],["同意授权",20,589,335,61],["两分钟 / 核心操作",20,678,335,54],["两分钟 / 核心操作",20,607,335,54],["两分钟 / 次级操作",20,673,335,54]]},"20":{"title":"积分与优惠券","hits":[["ChevronLeft",9,43,44,44],["满减券",20,390,335,122],["两分钟 / 核心操作",20,698,335,54],["两分钟 / 核心操作",20,698,335,54],["两分钟 / 次级操作",20,698,335,54]]},"21":{"title":"收货地址 · 切换","hits":[["ChevronLeft",9,43,44,44],["杭州市西湖区 · 文一街 16 号",20,204,335,150],["杭州市拱墅区 · 湖畔街 21 号",20,371,335,150],["两分钟 / 核心操作",20,706,335,54]]},"22":{"title":"我的订单 · 最近一次","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,706,335,54],["两分钟 / 核心操作",20,706,335,54]]},"23":{"title":"服务与常见问题","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,706,335,54]]},"01":{"title":"今日 · 晚间刷牙","hits":[["晚间计划",84,87,207,36],["开始刷牙",33,450,309,56],["连续打卡",18,541,157,28],["本周记录",274,536,87,40],["本周打卡",20,578,335,64],["自评入口",20,657,335,55],["底部导航 / 研究所 · 常规",101,732,84,56],["底部导航 / 商城 · 常规",190,732,84,56],["底部导航 / 我的 · 常规",279,732,84,56]]},"02":{"title":"研究所 · 点读牙齿","hits":[["牙釉质",239,183,46,46],["牙本质",174,263,46,46],["牙龈",93,363,46,46],["牙膏里的金银花",20,547,335,78],["找到你的刷牙节奏",20,640,335,78],["底部导航 / 今日 · 常规",12,732,84,56],["底部导航 / 商城 · 常规",190,732,84,56],["底部导航 / 我的 · 常规",279,732,84,56]]},"03":{"title":"商城 · 养龈健齿系列","hits":[["ShoppingCart",308,99,44,44],["按系列筛选",20,157,335,43],["满减活动",20,215,335,77],["两款对比",272,308,87,40],["清火护龈",20,358,162,285],["抗敏护龈",193,358,162,285],["X",298,213,41,41],["两分钟 / 高亮操作",35,264,305,54],["两分钟 / 次级操作",35,323,305,54],["两分钟 / 次级操作",35,382,305,54],["底部导航 / 今日 · 常规",12,732,84,56],["底部导航 / 研究所 · 常规",101,732,84,56],["底部导航 / 我的 · 常规",279,732,84,56]]},"04":{"title":"我的 · 元气会员","hits":[["会员身份",20,105,335,66],["元气会员卡",20,195,335,185],["我的订单",20,392,335,53],["收货地址",20,446,335,53],["护理记录",20,500,335,53],["我的小牙",20,554,335,53],["账号与隐私",20,608,335,53],["底部导航 / 今日 · 常规",12,732,84,56],["底部导航 / 研究所 · 常规",101,732,84,56],["底部导航 / 商城 · 常规",190,732,84,56],["服务与帮助",20,662,335,54]]},"05":{"title":"口腔自评 · 三题同屏","hits":[["ChevronLeft",9,43,44,44],["日常清洁",20,283,107,53],["牙龈护理",134,283,107,53],["冷热感受",248,283,107,53],["不固定",20,415,107,53],["每天一次",134,415,107,53],["每天两次",248,415,107,53],["没有",20,547,107,53],["偶尔",134,547,107,53],["经常",248,547,107,53],["两分钟 / 核心操作",20,706,335,54]]},"06":{"title":"早晚计划 · 设置","hits":[["ChevronLeft",9,43,44,44],["返回自评",36,331,100,32],["07:00\n22:00",20,474,107,80],["07:30\n22:30",134,474,107,80],["08:00\n23:00",248,474,107,80],["每次 2 分钟",20,578,335,58],["两分钟 / 核心操作",20,706,335,54]]},"07":{"title":"护理周报","hits":[["ChevronLeft",9,43,44,44],["早间刷牙",20,538,335,52],["晚间刷牙",20,593,335,54],["晚间刷牙",20,593,335,54],["两分钟 / 核心操作",20,706,335,54]]},"08":{"title":"成就 · 小牙养成","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,706,335,54]]},"09":{"title":"元气打卡 · 分享预览","hits":[["ChevronLeft",9,43,44,44],["两分钟 / 核心操作",20,706,335,54]]},"10b":{"title":"分区计时 B","hits":[["ChevronLeft",9,43,44,44],["Pause",20,639,60,60],["切换分区",92,639,263,60],["提前结束",76,716,223,52]]}};
+const $=id=>document.getElementById(id);
+const device=$('device'),touch=$('touch'),art=$('art'),states=$('states'),sheet=$('sheet');
+const ice='#eaf2ff',blue='#3b65f5',ink='#101936',sub='#3152b9',lime='#e1fd60',soft='#d8e6ff',shade='#4b5770',pale='#f7faff';
+const products=[['清火护龈','本草薄荷香型  /  120 g',2990],['抗敏护龈','清新森林香型  /  140 g',3490]];
+const addresses=['杭州市西湖区 · 文一街 16 号','杭州市拱墅区 · 湖畔街 21 号'];
+const labels=[['日常清洁','牙龈护理','冷热感受'],['不固定','每天一次','每天两次'],['没有','偶尔','经常']];
+const money=n=>(n/100).toFixed(2), two=n=>String(n).padStart(2,'0');
+const seed=()=>({answers:[0,2,1],time:1,savedTime:1,tooth:0,filter:-1,sku:0,bag:null,purchase:null,last:null,discount:false,paid:false,accepted:false,member:false,redeemed:false,points:90,coupons:1,address:0,draft:0,zone:0,left:30,deadline:0,completed:false,claimed:false,clip:false,fromPlan:'01',fromLogin:'04',fromCart:'03',fromCompare:'03',fromProduct:'03',fromCoupon:'04',fromAddress:'04',fromOrder:'04'});
+let data=seed(),page='01',tipTimer,swipe,blockUntil=0,hints=false,refreshToken=0;
+function resize(){device.style.setProperty('--scale',Math.min(innerWidth/375,innerHeight/812))}
+addEventListener('resize',resize);resize();
+function node(tag,parent,cls,txt){const n=document.createElement(tag);n.className=cls||'';if(txt!=null)n.textContent=txt;parent.append(n);return n}
+function place(n,x,y,w,h){Object.assign(n.style,{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px'});return n}
+function field(x,y,w,h,txt='',bg=ice,color=ink,size=14,weight=600,align='left',cls=''){
+ const n=place(node('div',states,'field '+cls,txt),x,y,w,h);
+ Object.assign(n.style,{background:bg,color,fontSize:size+'px',fontWeight:weight,justifyContent:align==='center'?'center':align==='right'?'flex-end':'flex-start',textAlign:align});
+ return n;
+}
+function pill(x,y,w,h,t,bg=blue,color='#fff',size=16){return field(x,y,w,h,t,bg,color,size,700,'center','pill')}
+function line(y){field(20,y,335,1,'','#d1ddee')}
+function box(x,y,w,h,r,bg){const n=field(x,y,w,h,'',bg);n.style.borderRadius=r+'px';return n}
+function crop(id,source,x,y,w,h){const [sx,sy,sw,sh]=source; const part=field(x,y,w,h,'','transparent');
+ part.style.backgroundImage='url("screens/'+id+'.png.webp")';part.style.backgroundSize=(375*w/sw)+'px '+(812*h/sh)+'px';part.style.backgroundPosition=(-sx*w/sw)+'px '+(-sy*h/sh)+'px';return part}
+function tip(message){clearTimeout(tipTimer);$('notice').textContent=message;$('notice').hidden=false;tipTimer=setTimeout(()=>{$('notice').hidden=true},1750)}
+function popup(name,items,onPick,current=-1,foot='',compact=false){
+  sheet.hidden=false;sheet.replaceChildren();touch.inert=true;
+  const panel=node('div',sheet,'panel'+(compact?' short':''));panel.setAttribute('role','dialog');panel.setAttribute('aria-label',name);panel.setAttribute('aria-modal','true');
+  node('h2',panel,'',name);
+  const close=node('button',panel,'dismiss','×');close.ariaLabel='关闭';close.onclick=hidePopup;
+  items.forEach((txt,i)=>{const b=node('button',panel,i===current?'selected':'',txt);b.onclick=()=>{hidePopup();onPick(i)}})
+  if(foot)node('p',panel,'',foot);
+  sheet.onclick=e=>{if(e.target===sheet)hidePopup()};close.focus({preventScroll:true});
+}
+function hidePopup(){sheet.hidden=true;sheet.replaceChildren();touch.inert=false}
+function menu(){popup('NICE LAB',['回到今日',hints?'隐藏可点区域':'显示可点区域','重置演示'],i=>{
+ if(i===0){return go('01')}
+ if(i===1){hints=!hints;touch.classList.toggle('hints',hints);return}
+ data=seed();hints=false;go('01');tip('已重置演示')
+},0,'登录、支付、分享均为本地演示。',true)}
+function exit(){if(parent!==window)parent.postMessage('case-exit','*');else if(page!=='01')go('01');else menu()}
+function hit(label,x,y,w,h,act,pressed){
+ const b=place(node('button',touch,'hit'),x,y,w,h);b.type='button';b.setAttribute('aria-label',label);
+ if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.onclick=act;return b
+}
+function bind(i,action,label,pressed){const [name,x,y,w,h]=boards[page].hits[i];const b=hit(label||name,x,y,w,h,typeof action==='string'?()=>go(action):action,pressed);
+ b.dataset.hit=i;return b}
+function pick(i,label,chosen,size=14){
+ const [,x,y,w,h]=boards[page].hits[i];
+ field(x,y,w,h,label,chosen?blue:pale,chosen?'#fff':shade,size,chosen?700:500,'center','option')
+}
+function backButton(to){bind(0,to,'返回')}
+function go(to,instant=false){
+ const stay=page===to;
+ page=to;device.dataset.state=to;device.dataset.screen=to;device.ariaLabel=boards[to].title;
+ clearTimeout(tipTimer);$('notice').hidden=true;hidePopup();touch.replaceChildren();states.replaceChildren();
+ const stamp=++refreshToken;
+ if(!stay){art.src='screens/'+to+'.png.webp';art.alt=boards[to].title}
+ paint();
+ touch.classList.toggle('hints',hints);
+ hit('更多操作',280,47,37,37,menu);hit('退出原型',317,47,37,37,exit);
+ if(!stay&&!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const view=$('active');view.getAnimations().forEach(a=>a.cancel());
+  art.decode().then(()=>{if(refreshToken===stamp)view.animate([{opacity:.84,transform:'translateX(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})}).catch(()=>{})
+ }
+}
+const refresh=()=>go(page,true);
+function record(x,y){box(x-13,y-13,26,26,15,blue);field(x-12,y-13,24,26,'✓','transparent','#fff',15,700,'center')}
+function plan(source){data.fromPlan=source;go('06')}
+function enterProduct(n,source){data.sku=n;data.fromProduct=source;go('15')}
+function goCart(source){data.fromCart=source;go('16')}
+function goRewards(source){data.fromCoupon=source;go('20')}
+function login(source){data.fromLogin=source;go('19')}
+function address(source){data.draft=data.address;data.fromAddress=source;go('21')}
+function begin(){data.zone=0;data.left=30;resume()}
+function running(){return page==='10'||page==='10b'}
+function resume(){data.deadline=performance.now()+1000*data.left;go(data.zone%2?'10b':'10',true)}
+function pause(){data.left=Math.max(1,Math.ceil((data.deadline-performance.now())/1000));go('11',true)}
+function advance(){
+ if(data.zone===3){data.completed=true;data.clip=false;go('12');return}
+ data.zone++;data.left=30;resume()
+}
+function updateClock(){
+ const clock=$('countdown');if(!clock)return;
+ const val='00:'+two(data.left);if(clock.textContent!==val)clock.textContent=val;
+}
+setInterval(()=>{
+ if(!running())return;
+ const t=Math.ceil((data.deadline-performance.now())/1000);
+ if(t<=0)advance();else if(t!==data.left){data.left=t;updateClock()}
+},140);
+
+function clock(){
+ const index=data.zone;
+ if(index){
+  [[90,198],[281,198],[304,344],[66,344]].forEach(([x,y],i)=>{
+   const diameter=i===index||!i?48:40;
+   const bubble=field(x-diameter/2,y-diameter/2,diameter,diameter,two(i+1),i===index?lime:'#fff',i===index?ink:sub,i===index?16:13,700,'center','token');
+   if(i===index)bubble.style.border='3px solid '+blue;
+  });
+  pill(128,256,119,40,two(index+1)+'  '+['左上区','右上区','右下区','左下区'][index],blue,'white',16);
+  for(let i=0;i<=index;i++)box(42+75*i,578,66,7,4,blue);
+  if(index===3&&running())pill(92,639,263,60,'完成打卡  →');
+ }
+ const counter=field(32,455,311,98,'',ice,ink,84,700,'center');
+ counter.style.letterSpacing='-4px';counter.style.fontVariantNumeric='tabular-nums';counter.id='countdown';updateClock();
+ if(page==='11'){
+  backButton(resume);bind(1,resume,'继续刷牙');
+  bind(2,()=>{data.clip=true;go('07')},'保存片段并结束')
+ }else{
+  backButton(pause);bind(1,pause,'暂停计时');bind(2,advance,index===3?'完成打卡':'下一分区');bind(3,pause)
+ }
+}
+function paint(){
+ const d=data;
+ const nav={'01':[6,7,8],'02':[5,6,7],'03':[10,11,12],'04':[7,8,9]};
+ if(nav[page])nav[page].forEach((ref,i)=>bind(ref,['01','02','03','04'].filter(k=>k!==page)[i]));
+ switch(page){
+ case '01':
+  bind(0,()=>plan('01'));bind(1,begin);[2,3,4].forEach(i=>bind(i,'07'));bind(5,'05');
+  if(d.completed){field(117,541,18,28,'4',ice,blue,20,700,'center');record(187,619)}
+  if(d.savedTime!==1)pill(94,89,187,31,'晚间刷牙   '+['22:00','22:30','23:00'][d.savedTime]+'  ›','#c2d9fe',sub,14);
+  break;
+ case '02':
+  for(let i=0;i<3;i++){
+   bind(i,()=>{d.tooth=i;refresh()},null,d.tooth===i);
+   if(d.tooth){
+    const [,x,y,w,h]=boards[page].hits[i],selected=d.tooth===i;
+    const bubble=field(x+5,y+5,w-10,h-10,two(i+1),selected?blue:'#fff',selected?'#fff':sub,13,700,'center','token');
+    bubble.style.border='2px solid '+blue;
+   }
+  }
+  if(d.tooth){
+   field(35,445,174,30,d.tooth===1?'牙本质':'牙龈',blue,'#fff',17,700);
+   field(35,477,302,45,d.tooth===1?'牙本质位于牙釉质下方，是构成牙齿主体的组织。':'牙龈环绕在牙齿颈部，覆盖在牙槽骨表面。',blue,'#fff',13,500).style.lineHeight='1.65'
+  }
+  bind(3,'13');bind(4,'05');break;
+ case '03':
+  bind(0,()=>goCart('03'),'购物车');
+  bind(1,()=>popup('按产品筛选',['全部产品','清火护龈','抗敏护龈'],i=>{d.filter=i-1;refresh()},d.filter+1));
+  bind(2,()=>goRewards('03'));bind(3,()=>{d.fromCompare='03';go('14')});
+  if(d.filter===-1){bind(4,()=>enterProduct(0,'03'));bind(5,()=>enterProduct(1,'03'))}
+  else {
+   field(68,162,221,31,products[d.filter][0],pale,ink,14);
+   field(14,350,348,308);
+   crop('03',[d.filter?193:20,358,162,286],20,358,162,286);
+   bind(4,()=>enterProduct(d.filter,'03'),products[d.filter][0]);
+  }
+  if(d.bag)pill(331,97,20,20,d.bag.qty,blue,'#fff',12);
+  break;
+ case '04':
+  bind(0,()=>login('04'));bind(1,()=>goRewards('04'));bind(2,()=>{d.fromOrder='04';go('22')});
+  bind(3,()=>address('04'));bind(4,'07');bind(5,'08');bind(6,()=>login('04'));bind(10,'23');
+  if(d.member)field(94,144,210,22,'已登录  ·  微信体验账号',ice,shade,13,400);
+  if(d.points!==90)field(40,281,79,44,d.points,blue,'white',34,700);
+  if(d.coupons!==1)field(145,281,56,44,d.coupons,blue,'white',34,700);
+  if(d.claimed)field(250,281,81,44,130,blue,'white',34,700);
+  break;
+ case '05':
+  backButton('01');
+  labels.forEach((set,k)=>set.forEach((text,i)=>{
+   const j=1+3*k+i,on=d.answers[k]===i;
+   bind(j,()=>{d.answers[k]=i;refresh()},null,on);
+   if(d.answers[k]!==[0,2,1][k])pick(j,text,on)
+  }));
+  bind(10,()=>plan('05'),'查看我的计划');break;
+ case '06':
+  backButton('01');bind(1,'05');
+  if(d.answers[0])field(35,230,203,39,labels[0][d.answers[0]],soft,sub,25,700);
+  if(d.answers[1]!==2||d.answers[2]!==1)field(126,332,212,30,labels[1][d.answers[1]]+'  ·  冷热不适 '+labels[2][d.answers[2]],soft,shade,12,400,'right');
+  for(let i=0;i<3;i++){
+   bind(i+2,()=>{d.time=i;refresh()},null,d.time===i);
+   if(d.time!==1)pick(i+2,boards[page].hits[i+2][0],d.time===i,16)
+  }
+  bind(5,begin);bind(6,()=>{d.savedTime=d.time;go('01');tip('已保存早晚护理计划')},'保存计划');break;
+ case '07':
+  backButton('01');bind(1,()=>plan('07'));bind(d.completed?3:2,d.completed?'08':begin);bind(4,'08','查看小牙与成就');
+  if(d.completed){
+   field(37,248,70,105,'4',blue,lime,98,700,'center');record(187,454);
+   field(228,604,102,29,'已完成  02:00',ice,shade,13,400,'right')
+  }
+  if(d.clip)field(20,648,335,36,'已保存一次练习片段，未计入完整打卡。',ice,shade,13,400);
+  break;
+ case '08':
+  backButton('04');bind(1,'09','生成分享卡片');
+  if(d.claimed)field(64,170,48,29,'130',lime,ink,19,700,'center');
+  break;
+ case '09':
+  backButton('08');bind(1,'01','完成，回到今日');
+  if(d.completed)field(168,168,41,57,'4','#c2d9fe',sub,56,700,'center');
+  break;
+ case '10':case '10b':case '11':clock();break;
+ case '12':
+  backButton('01');bind(1,()=>{d.claimed=true;go('08')},'领取元气');bind(3,()=>{d.claimed=true;go('09')},'生成打卡分享卡');
+  if(d.claimed)pill(20,636,335,54,'查看我的小牙');break;
+ case '13':backButton('02');bind(1,()=>enterProduct(0,'13'),'看看这支牙膏');break;
+ case '14':
+  backButton(d.fromCompare);
+  [1,2,3,4].forEach(i=>bind(i,()=>enterProduct((i-1)%2,'14'),'选择'+products[(i-1)%2][0]));break;
+ case '15':
+  backButton(d.fromProduct);bind(1,()=>goCart('15'),'购物车');
+  [0,1].forEach(i=>bind(i+2,()=>{d.sku=i;refresh()},null,d.sku===i));
+  if(d.sku){
+   const shade2='#e5deff';
+   box(20,108,335,316,24,shade2);
+   crop('14',[201,201,146,168],64,130,245,282);
+   field(37,120,164,52,'GUM4X','transparent','#fff',42,800).style.fontStyle='italic';
+   crop('15',[292,124,48,48],292,124,48,48).style.borderRadius='50%';
+   field(20,445,182,40,'抗敏护龈',ice,ink,27,800);
+   field(202,445,153,40,'¥ 34.90',ice,blue,27,700,'right');
+   field(20,489,298,25,products[1][1],ice,shade,13,400);
+   [2,3].forEach(i=>pick(i,boards[page].hits[i][0],i===3));
+  }
+  bind(4,()=>{d.fromCompare='03';go('14')});
+  bind(5,()=>{d.bag={sku:d.sku,qty:d.bag?.sku===d.sku?Math.min(9,d.bag.qty+1):1};goCart('15')},'加入购物车');
+  bind(6,()=>checkout({sku:d.sku,qty:1},'15'),'立即购买');break;
+ case '16':cart();break;
+ case '17':confirmOrder();break;
+ case '18':result();break;
+ case '19':account();break;
+ case '20':rewards();break;
+ case '21':
+  backButton(d.fromAddress);
+  [0,1].forEach(i=>{
+   bind(i+1,()=>{d.draft=i;refresh()},null,d.draft===i);
+   if(d.draft===1){
+    const y=204+167*i,bg=i?soft:pale;
+    const b=box(20,y,335,150,20,bg);if(i)b.style.border='2px solid '+blue;
+    pill(38,y+17,62,26,i?'学校':'家','white',ink,12);
+    field(38,y+57,272,30,addresses[i],bg,ink,16,700);
+    field(38,y+96,230,29,'小满   138 **** 0618',bg,shade,13,400);
+    if(i)pill(299,y+17,37,37,'✓',blue,'#fff',18)
+   }
+  });
+  bind(3,()=>{d.address=d.draft;go(d.fromAddress)},'使用所选地址');break;
+ case '22':orders();break;
+ case '23':backButton('04');bind(1,'04','返回我的');break
+ }
+}
+
+function item(sku,x,y,w,h){
+ const n=crop('14',[sku?198:25,199,152,170],x,y,w,h);
+ n.style.borderRadius='12px'
+}
+function cart(){
+ const d=data,b=d.bag;
+ backButton(d.fromCart);
+ if(!b){bind(6,'03','去看看');return}
+ const [name,scent,cost]=products[b.sku];
+ field(16,183,342,447);
+ box(20,189,335,151,22,pale);
+ item(b.sku,33,203,105,123);
+ field(153,202,190,26,name,pale,ink,17,700);
+ field(153,231,190,22,scent,pale,shade,12,400);
+ field(153,277,86,42,'¥'+money(cost),pale,ink,17,700);
+ pill(225,285,32,32,'−',soft,sub,21);
+ field(263,281,33,40,b.qty,pale,ink,16,700,'center');
+ pill(302,285,32,32,'+',blue,'#fff',20);
+ field(20,362,335,58,'移除这件商品',ice,ink,15);
+ field(315,362,40,58,'×',ice,shade,22,400,'right');line(421);
+ field(20,424,335,58,'结算可用优惠',ice,ink,15);
+ field(225,424,130,58,'满 39 减 5  ›',ice,sub,14,600,'right');line(484);
+ field(20,505,335,65,'本次演示可选同款 1 至 9 支，加购另一款会替换当前商品。',ice,shade,13,400).style.lineHeight='1.75';
+ field(20,623,120,55,'商品小计',ice,ink,16);
+ field(159,623,196,55,'¥'+money(cost*b.qty),ice,blue,30,700,'right');
+ pill(20,706,335,54,'去结算');
+ bind(1,()=>{if(b.qty>1){b.qty--;refresh()}else tip('至少保留 1 支，可选择移除商品')},'减少数量');
+ bind(2,()=>{if(b.qty<9){b.qty++;refresh()}else tip('每次最多选购 9 支')},'增加数量');
+ bind(3,()=>{d.bag=null;refresh()});bind(4,()=>goRewards('16'));bind(5,()=>checkout(b,'16'),'去结算');
+}
+function checkout(purchase,from){
+ data.purchase={...purchase,from};data.discount=false;go('17')
+}
+function confirmOrder(){
+ const d=data,b=d.purchase;
+ const [name,scent,cost]=products[b.sku],sum=cost*b.qty,can=sum>=3900&&d.coupons>0;
+ const due=sum-(d.discount?500:0);
+ backButton(b.from);
+ if(d.address)field(64,125,250,33,addresses[d.address],soft,sub,15,700);
+ if(b.sku){
+  item(b.sku,20,235,95,123);
+  field(132,240,214,32,name,ice,ink,17);
+  field(132,275,218,25,scent,ice,shade,13,400);
+  field(132,312,136,31,'¥'+money(cost),ice,ink,20,700);
+ }
+ field(277,313,54,29,'×   '+b.qty,ice,shade,14,500,'right');
+ field(174,399,160,42,d.discount?'已用券   − ¥5.00':!d.coupons?'暂无可用券':can?'可用 1 张':'未满 39 元',ice,sub,14,600,'right');
+ field(226,519,129,34,money(sum),ice,ink,15,600,'right');
+ field(159,584,196,52,'¥'+money(due),ice,blue,30,700,'right');
+ bind(1,()=>address('17'));bind(2,()=>{
+  if(!can){tip(d.coupons?'订单满 39 元可用券':'暂无可用优惠，可到会员权益兑换');return}
+  d.discount=!d.discount;refresh()
+ });
+ bind(3,()=>{
+  d.paid=true;d.last={...b,address:d.address,due};
+  if(d.discount)d.coupons--;
+  if(b.from==='16')d.bag=null;
+  go('18')
+ },'模拟微信支付');
+ bind(4,()=>{d.paid=false;go('18')},'演示支付未完成')
+}
+function result(){
+ const d=data,b=d.purchase;
+ backButton('03');
+ const due=products[b.sku][2]*b.qty-(d.discount?500:0);
+ field(40,477,295,52,'¥'+money(due),ice,blue,35,700,'center');
+ if(!d.paid){
+  pill(114,181,147,147,'!',soft,sub,60);
+  field(20,349,335,63,'支付未完成',ice,ink,30,800,'center');
+  field(20,417,335,36,'本次未扣款，商品和优惠已保留。',ice,shade,14,400,'center');
+  pill(20,630,335,54,'重新支付');bind(3,'17','重新支付');bind(4,'03','返回商城')
+ }else{
+  bind(1,()=>{d.fromOrder='03';go('22')},'查看我的订单');bind(2,'03','返回商城')
+ }
+}
+function orders(){
+ const b=data.last;backButton('04');bind(1,'03','浏览商城');
+ if(!b)return;
+ field(15,179,345,475);
+ box(20,193,335,288,24,pale);
+ field(38,210,198,36,'纳爱斯 NICE LAB',pale,ink,16);
+ field(250,210,86,36,'待发货',pale,sub,14,700,'right');
+ item(b.sku,38,261,101,114);
+ field(152,270,176,30,products[b.sku][0],pale,ink,17);
+ field(152,306,176,22,'养龈健齿系列',pale,shade,13,400);
+ field(152,335,176,22,'×  '+b.qty,pale,shade,14,600);
+ field(38,390,295,1,'','#d5dfef');
+ field(38,404,85,50,'实付',pale,ink,16);
+ field(168,404,164,50,'¥'+money(b.due),pale,blue,29,700,'right');
+ field(20,509,330,31,'收货信息',ice,ink,18,700);
+ field(20,557,335,30,addresses[b.address],ice,ink,15,600);
+ field(20,594,335,24,'小满   138 **** 0618',ice,shade,13,400)
+}
+function account(){
+ const d=data;backButton(d.fromLogin);
+ if(d.member){
+  field(18,449,340,301);
+  field(20,453,335,40,'微信体验账号已登录',ice,ink,19);
+  field(20,510,335,69,'本次记录只保留在原型内。退出后仍可使用刷牙计时与研究所。',ice,shade,14,400).style.lineHeight='1.8';
+  pill(20,607,335,54,'查看会员权益');pill(20,673,335,54,'退出体验账号',soft,sub);
+  bind(3,()=>goRewards('04'),'查看会员权益');bind(4,()=>{d.member=false;d.accepted=false;go('04')},'退出体验账号')
+ }else{
+  if(d.accepted){
+   box(20,604,22,22,6,blue);field(20,604,22,22,'✓','transparent','#fff',14,700,'center');
+   pill(20,678,335,54,'同意后继续')
+  }
+  bind(1,()=>{d.accepted=!d.accepted;refresh()},null,d.accepted);
+  bind(2,()=>{if(!d.accepted)return tip('请先同意原型授权说明');d.member=true;go(d.fromLogin);tip('已登录微信体验账号')},'同意后继续')
+ }
+}
+function rewards(){
+ const d=data;
+ backButton(d.fromCoupon);
+ if(d.points!==90)field(34,167,152,100,d.points,blue,lime,80,700);
+ field(301,330,36,37,d.coupons,ice,blue,19,700,'right');
+ bind(1,'03');
+ if(!d.member){bind(2,()=>login('20'),'登录后兑换');return}
+ if(d.redeemed){
+  pill(20,698,335,54,'去商城',soft,sub);bind(4,'03','去商城')
+ }else{
+  pill(20,698,335,54,'50 积分兑换 1 张券');
+  bind(3,()=>{if(d.points<50)return tip('可用积分不足');d.points-=50;d.redeemed=true;d.coupons++;refresh();tip('已兑换 1 张满减券')},'兑换满减券')
+ }
+}
+function back(){
+ if(!sheet.hidden){hidePopup();return}
+ if(['01','02','03','04'].includes(page)){if(page!=='01')go('01');else exit();return}
+ touch.querySelector('[data-hit="0"]')?.click()
+}
+device.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||!sheet.hidden)return;
+ swipe=[e.clientX,e.clientY,e.pointerId];
+});
+device.addEventListener('pointercancel',()=>{swipe=null});
+device.addEventListener('pointerup',e=>{
+ if(!swipe||swipe[2]!==e.pointerId)return;
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1],w=device.getBoundingClientRect().width;swipe=null;
+ if(Math.abs(dx)<w*.17||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ blockUntil=performance.now()+280;
+ if(['01','02','03','04'].includes(page)){
+  go(two(Math.min(4,Math.max(1,Number(page)+(dx<0?1:-1)))))
+ }else if(dx>0)back();
+});
+device.addEventListener('click',e=>{if(e.detail&&performance.now()<blockUntil){e.preventDefault();e.stopPropagation()}},true);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!sheet.hidden)hidePopup();else if(parent!==window)exit();else back()}
+ else if(e.key==='Backspace'||e.key==='ArrowLeft'){e.preventDefault();back()}
+ else if(e.key==='ArrowRight'&&running())advance();
+ else if(e.code==='Space'&&(running()||page==='11')&&e.target.tagName!=='BUTTON'){
+  e.preventDefault();if(running())pause();else resume()
+ }
+});
+go('01');
+</script>
+</body>
+</html>
