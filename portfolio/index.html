@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23110f0e'/%3E%3Cpath fill='%23f4d3db' d='M32 4Q33 31 60 32Q33 33 32 60Q31 33 4 32Q31 31 32 4'/%3E%3C/svg%3E">
 <style>@font-face{font-family:sign;src:url("a/8018019cd4647682.woff2") format("woff2");font-display:swap}
 @font-face{font-family:byline;src:url("a/1390fab08978bbb8.woff2") format("woff2");font-display:swap}
-@font-face{font-family:song;src:url("a/b1d51809ca289119.woff2") format("woff2");font-display:swap}
+@media not all and (pointer:coarse){@font-face{font-family:song;src:url("a/b1d51809ca289119.woff2") format("woff2");font-display:swap}}@media (pointer:coarse){@font-face{font-family:song;src:local("Songti SC"),local("Noto Serif CJK SC");font-display:swap}}
 @font-face{font-family:panel;src:url("a/8c2def024c1bf31a.woff2") format("woff2");font-display:swap}
 @font-face{font-family:bodoni;src:url("a/87d60e975d8aa369.woff2") format("woff2");font-display:swap}
 :root{color-scheme:dark;--ink:#0e0c0b;--milk:#f2ede4;--red:#ee6756;--line:#ffe9cc38;--e:cubic-bezier(.22,.74,.19,1);--u:min(1vw,2vh);--gutter:max(7.5vw,calc(50vw - 720px));--gap:clamp(16px,1.6vw,30px);--sm:clamp(12px,1vw,18px);--md:calc(var(--sm)*2);--lg:calc(var(--sm)*3);--section:calc(var(--sm)*5);--base:clamp(15px,1.04vw,18px);--micro:clamp(13px,.88vw,16px);--head:clamp(66px,5.52vw,94px)}
@@ -814,8 +814,8 @@ body{font:400 var(--base)/1.72 var(--copy)}
 
 
 /* Edition 24 — exhibition notes */
-@font-face{font-family:gallery-text;src:url("a/e7f9a9aa8e4e957d.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:gallery-text;src:url("a/9c1051f66b0e06b2.woff2") format("woff2");font-weight:500 800;font-display:swap}
+@media not all and (pointer:coarse){@font-face{font-family:gallery-text;src:url("a/e7f9a9aa8e4e957d.woff2") format("woff2");font-weight:400;font-display:swap}}@media (pointer:coarse){@font-face{font-family:gallery-text;src:local("PingFang SC"),local("Noto Sans CJK SC"),local("Microsoft YaHei");font-weight:400;font-display:swap}}
+@media not all and (pointer:coarse){@font-face{font-family:gallery-text;src:url("a/9c1051f66b0e06b2.woff2") format("woff2");font-weight:500 800;font-display:swap}}@media (pointer:coarse){@font-face{font-family:gallery-text;src:local("PingFang SC"),local("Noto Sans CJK SC"),local("Microsoft YaHei");font-weight:500 800;font-display:swap}}
 #directory,#gallery,#collection{--copy:panel,gallery-text,"Microsoft YaHei",sans-serif;--numerals:song,serif;--prose:#d9d2cc}
 #gallery,#collection,.indexbar .jump,#contact .social-note{font-family:var(--copy)}
 #collection #category,#gallery #work-title,.work .titles strong{font-family:song,gallery-text,serif;font-style:normal}
@@ -3126,6 +3126,23 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
 #prologue .bl-skip:hover svg{translate:4px 0}
 #prologue.bl-flat .bl-veil:before{content:"";display:block;position:absolute;inset:10% 0 15%;background:center/contain no-repeat url("a/568000a7c0fe02aa.webp");animation:bl-turn 3.7s cubic-bezier(.22,.59,.21,1) both}
 @keyframes bl-turn{from{opacity:.14;transform:rotate(-47deg) scale(.48)}65%{opacity:1;transform:rotate(0deg)}to{opacity:0;transform:scale(1.45) rotate(13deg)}}
+:is(#gallery,#prototype-room) .preparing-media{position:relative}
+:is(#gallery,#prototype-room) .preparing-media:after{
+ content:"";pointer-events:none;position:absolute;z-index:5;left:35%;top:11%;width:30%;height:2px;
+ border-radius:3px;background:linear-gradient(90deg,transparent,#f6cad975 30%,#fff9fc,#f4bed380 70%,transparent) 0 0/50% 100% no-repeat;
+ background-color:#c394a741;animation:media-wait 1.12s cubic-bezier(.4,0,.6,1) infinite alternate;
+}
+@keyframes media-wait{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){:is(#gallery,#prototype-room) .preparing-media:after{animation:none;background-position:center}}
+#prologue .bl-track{
+  width:clamp(112px,13vw,186px);height:2px;margin:clamp(11px,2vh,24px) auto 0;
+  border-radius:3px;background:#f4cadd2a;position:relative
+}
+#prologue .bl-track i{display:block;height:100%;width:0;border-radius:inherit;position:relative;
+  background:linear-gradient(90deg,#a36f89,#f5cad7 63%,#fff6f8);box-shadow:0 0 9px #ffbbc252}
+#prologue .bl-track i:after{content:"";position:absolute;right:-2px;top:-1px;width:4px;height:4px;
+  border-radius:50%;background:#fff9f9;box-shadow:0 0 7px 1px #ffc4df,0 0 15px 3px #f391bd52}
+#prologue.bl-flat .bl-veil:before{animation:none;opacity:var(--pearl,0);transform:rotate(var(--angle,0deg)) scale(var(--size,1))}
 #home #bloomReplay{font:inherit;color:inherit;display:grid;place-items:center;width:1.85em;height:2em;pointer-events:auto;cursor:pointer}
 #home #bloomReplay svg{transition:transform .55s}
 #home #bloomReplay:hover svg{transform:rotate(-18deg) scale(1.2)}
@@ -3294,7 +3311,7 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
   #home .mast .open-case {position:static;grid-column:3;justify-self:end}
 }</style></head>
 <body>
-<div id="prologue" hidden lang="en" role="dialog" aria-label="欢迎进入作品集"><div class="bl-veil"></div><div class="bl-hello">Welcome</div><button type="button" class="bl-skip" aria-label="跳过开场动画">Skip<svg viewBox="0 0 24 14" fill="none" aria-hidden="true"><path d="M1 7H22 M16 1L22 7 16 13"/></svg></button></div>
+<div id="prologue" hidden lang="en" role="dialog" aria-label="欢迎进入作品集"><div class="bl-veil"></div><div class="bl-hello">Welcome<div class="bl-track" role="progressbar" aria-label="开场准备进度" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><button type="button" class="bl-skip" aria-label="跳过开场动画">Skip<svg viewBox="0 0 24 14" fill="none" aria-hidden="true"><path d="M1 7H22 M16 1L22 7 16 13"/></svg></button></div>
 <canvas id="haze" aria-hidden="true"></canvas>
 <svg class="symbol" aria-hidden="true"><defs>
 <filter id="wing-alloy" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -3355,9 +3372,9 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
       <img class="typecast" src="a/90820917dba90fb3.webp" width="2560" height="1440" alt="" fetchpriority="high" draggable="false">
       <canvas class="botanical" width="1600" height="900" data-frame="0"></canvas>
       <div class="foil"><i></i><b></b></div>
-      <div class="blooms" aria-hidden="true"><img class="petal-atlas" src="a/2b47419af4081f95.webp" alt="" hidden></div>
+      <div class="blooms" aria-hidden="true"><img class="petal-atlas" fetchpriority="low" data-atlas="a/2b47419af4081f95.webp" alt="" hidden></div>
       <div class="glasswings" aria-hidden="true">
-   <img class="wing-atlas" src="a/6d83a7bf9dcc2810.webp" alt="" hidden>
+   <img class="wing-atlas" fetchpriority="low" data-atlas="a/6d83a7bf9dcc2810.webp" alt="" hidden>
    <canvas class="fly port" data-state="outside" width="384" height="384"></canvas>
    <canvas class="fly starboard" data-state="outside" width="384" height="384"></canvas>
   </div>
@@ -3400,7 +3417,7 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
  <div class="portrait-spread">
   <div class="profile">
    <div class="colophon">
-    <figure class="portrait"><img loading="lazy" fetchpriority="low" width="727" height="1024" alt="漆佳曈的黑白半身照" src="a/b42e76bed77e780f.webp"></figure>
+    <figure class="portrait"><img loading="lazy" fetchpriority="low" width="727" height="1024" alt="漆佳曈的黑白半身照" data-near="a/b42e76bed77e780f.webp"></figure>
     <h2 id="myname">漆佳曈 <em lang="en">Qi Jiatong</em></h2>
     <p class="role">新媒体互动设计师<br><span lang="en">Interactive Media Designer</span></p>
     <time class="birth">2005.07.23</time>
@@ -3424,18 +3441,18 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
       <div class="tool-note" aria-live="polite"><span></span><button type="button" hidden></button></div>
      </div>
      <ul>
-      <li><button type="button" aria-pressed="false" data-project="porcelain" data-task="界面与交互原型"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/911b867fd6228a65.webp" width="240" height="240"></span><small>Figma</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="cherry" data-task="矢量插画与信息设计"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/06603c7bdef1ad2b.webp" width="240" height="240"></span><small>Illustrator</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="pengcheng-graphics" data-task="角色与海报合成"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/f53f3a7ce037370a.webp" width="240" height="240"></span><small>Photoshop</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="cave" data-task="动态图形与合成"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/bd8d12939a186b4b.webp" width="240" height="240"></span><small>After Effects</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="cave" data-task="影像剪辑与节奏设计"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/bcfc2fe4e567eb41.webp" width="240" height="240"></span><small>Premiere Pro</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="rival" data-task="几何节点与数字雕塑"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/484e62a6bab846c4.webp" width="240" height="240"></span><small>Blender</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="snow" data-task="实时粒子与手势识别"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/00db5bb4e321f3a6.webp" width="240" height="240"></span><small>TouchDesigner</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="cave" data-task="多面投影映射"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/21f429f5ca46de18.webp" width="240" height="240"></span><small>MadMapper</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="spring" data-task="实时场景与交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/0f41469d43c55dc6.webp" width="240" height="240"></span><small>Unreal Engine</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="distort" data-task="游戏场景与交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/cb147978b7b7e1eb.webp" width="240" height="240"></span><small>Unity</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="nice" data-task="刷牙计时与分区交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/7223cf6eef4da4ae.webp" width="240" height="240"></span><small>JavaScript</small></button></li>
-      <li><button type="button" aria-pressed="false" data-project="" data-task="代码辅助与交互原型"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" src="a/b8a22e7a5c8f6a45.webp" width="240" height="240"></span><small>Codex</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="porcelain" data-task="界面与交互原型"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/911b867fd6228a65.webp" width="240" height="240"></span><small>Figma</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="cherry" data-task="矢量插画与信息设计"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/06603c7bdef1ad2b.webp" width="240" height="240"></span><small>Illustrator</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="pengcheng-graphics" data-task="角色与海报合成"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/f53f3a7ce037370a.webp" width="240" height="240"></span><small>Photoshop</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="cave" data-task="动态图形与合成"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/bd8d12939a186b4b.webp" width="240" height="240"></span><small>After Effects</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="cave" data-task="影像剪辑与节奏设计"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/bcfc2fe4e567eb41.webp" width="240" height="240"></span><small>Premiere Pro</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="rival" data-task="几何节点与数字雕塑"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/484e62a6bab846c4.webp" width="240" height="240"></span><small>Blender</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="snow" data-task="实时粒子与手势识别"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/00db5bb4e321f3a6.webp" width="240" height="240"></span><small>TouchDesigner</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="cave" data-task="多面投影映射"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/21f429f5ca46de18.webp" width="240" height="240"></span><small>MadMapper</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="spring" data-task="实时场景与交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/0f41469d43c55dc6.webp" width="240" height="240"></span><small>Unreal Engine</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="distort" data-task="游戏场景与交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/cb147978b7b7e1eb.webp" width="240" height="240"></span><small>Unity</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="nice" data-task="刷牙计时与分区交互"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/7223cf6eef4da4ae.webp" width="240" height="240"></span><small>JavaScript</small></button></li>
+      <li><button type="button" aria-pressed="false" data-project="" data-task="代码辅助与交互原型"><span aria-hidden="true"><img loading="lazy" fetchpriority="low" class="skill-art" alt="" data-near="a/b8a22e7a5c8f6a45.webp" width="240" height="240"></span><small>Codex</small></button></li>
      </ul>
     </section>
     <a class="to-awards" href="#awards">Awards &amp; Honors <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><use href="#arr"/></svg></a>
@@ -3484,32 +3501,32 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
  <div class="sections">
  <article class="section" id="section-1"><button class="work" data-index="0" data-model="02" aria-haspopup="dialog" aria-label="查看舞台与空间影像作品">
   <span class="titles"><span class="number">01</span><strong>舞台与空间影像</strong><em lang="en">Stage &amp; Spatial Imagery</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/85ef5d25f47f7178.webp" width="960" height="800" alt="微缩舞台" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/85ef5d25f47f7178.webp" width="960" height="800" alt="微缩舞台" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
 <article class="section" id="section-2"><button class="work" data-index="1" data-model="03" aria-haspopup="dialog" aria-label="查看扩展现实与游戏作品">
   <span class="titles"><span class="number">02</span><strong>扩展现实与游戏</strong><em lang="en">XR &amp; Games</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/639870ca8ba4277a.webp" width="960" height="800" alt="虚拟现实头显" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/639870ca8ba4277a.webp" width="960" height="800" alt="虚拟现实头显" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
 <article class="section" id="section-3"><button class="work" data-index="2" data-model="01" aria-haspopup="dialog" aria-label="查看互动艺术与装置作品">
   <span class="titles"><span class="number">03</span><strong>互动艺术与装置</strong><em lang="en">Interactive Art &amp; Installations</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/7f4bfafc1a28cd2a.webp" width="960" height="800" alt="蝴蝶装置" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/7f4bfafc1a28cd2a.webp" width="960" height="800" alt="蝴蝶装置" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
 <article class="section" id="section-4"><button class="work" data-index="3" data-model="04" aria-haspopup="dialog" aria-label="查看数字产品与界面作品">
   <span class="titles"><span class="number">04</span><strong>数字产品与界面</strong><em lang="en">Digital Products &amp; UI</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/be52fa4cd6ab113d.webp" width="960" height="800" alt="手机与界面" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/be52fa4cd6ab113d.webp" width="960" height="800" alt="手机与界面" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
 <article class="section" id="section-5"><button class="work" data-index="4" data-model="05" aria-haspopup="dialog" aria-label="查看视觉传达与动效作品">
   <span class="titles"><span class="number">05</span><strong>视觉传达与动效</strong><em lang="en">Graphic &amp; Motion Design</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/ba8cdc427788ce92.webp" width="960" height="800" alt="复古电视" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/ba8cdc427788ce92.webp" width="960" height="800" alt="复古电视" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
 <article class="section" id="section-6"><button class="work" data-index="5" data-model="06" aria-haspopup="dialog" aria-label="查看AIGC 影像创作作品">
   <span class="titles"><span class="number">06</span><strong>AIGC 影像创作</strong><em lang="en">AI-Generated Films</em></span>
-  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" src="a/ac99c27b6e8f1ab9.webp" width="960" height="800" alt="摄影机" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
+  <span class="figure"><svg class="halo" viewBox="0 0 620 400" aria-hidden="true"><use href="#aurora"/></svg><img loading="lazy" data-near="a/ac99c27b6e8f1ab9.webp" width="960" height="800" alt="摄影机" draggable="false"><canvas width="600" height="500" aria-hidden="true"></canvas></span>
   <span class="open-icon"><i class="spark"></i><svg viewBox="0 0 24 24" class="icon ne"><use href="#arr" transform="rotate(-42 12 12)"/></svg></span>
  </button></article>
  </div>
@@ -3606,11 +3623,38 @@ footer button:hover,.indexbar a:hover,.logotype:hover{color:#f4d4dc}
 'use strict';
 const root=document.getElementById('prologue');
 const replay=document.getElementById('bloomReplay');
+const firstFilm=document.getElementById('projectVideo');
+const conserve=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
+function primeFilm(src){
+  if(!src||conserve||!firstFilm||firstFilm.hasAttribute('src')||document.hidden||still.matches)return;
+  firstFilm.muted=firstFilm.defaultMuted=true;
+  firstFilm.preload='metadata';
+  firstFilm.dataset.primed=src;
+  firstFilm.src=src
+}
+window.primeFilm=primeFilm;
+let demo;
+window.prepareDemo=id=>{
+  if(demo&&demo.dataset.project!==id){
+    demo.removeAttribute('src');demo.load();demo=null
+  }
+  if(id&&!demo&&!document.hidden&&!conserve&&!still.matches){
+    demo=document.createElement('video');demo.dataset.project=id;
+    demo.defaultMuted=demo.muted=demo.playsInline=true;
+    demo.preload='metadata';demo.src='原型/'+id+'/demo.mp4'
+  }
+};
+window.useDemo=id=>{
+  const v=demo?.dataset.project===id&&!demo?.error?demo:null;
+  if(v)demo=null;
+  window.prepareDemo(null);
+  return v
+};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const vert=`#version 300 es
 precision highp float;
 layout(location=0) in vec2 uv;
-uniform float t;
+uniform float t, drift;
 uniform vec2 aim;
 uniform float aspect;
 out vec3 pos,nrm,st;
@@ -3634,7 +3678,9 @@ vec3 model(vec2 f, float id){
   float len=1.-L*.199+.043*sin(a*3.+1.);
   float vein=.026*sin(PI*v*2.1+.71*u)+.017*cos(v*14.-u*3.)*u;
   float lift=(.145*v*v+vein-.055*cos(v*3.14))*s;
-  float tilt=.12*L+.05*cos(a*3.-t)+bent*(1.18-.09*L);
+  float wave=open*(1.-fly)*sin(drift*1.92-2.*a-.96*L);
+  float tilt=.12*L+.05*cos(a*3.-t)+bent*(1.18-.09*L)+wave*.112;
+  lift+=.052*u*u*wave+.016*v*open*sin(2.4*drift+3.*a);
   float pinch=.15*bent*sq(u);
   float bow=.10*sin(5.8*u-1.4+L*.55)*u+.12*s;
   vec2 rz=R(tilt)*vec2(u*len+pinch,bow+lift+(.011+.008*s)*k*s-.025);
@@ -3655,7 +3701,8 @@ vec3 model(vec2 f, float id){
    bool nearRing=orb<15.;
    float angle=nearRing?orb*2.*PI/15.:spin;
    float distance=nearRing?.211*(.64+.36*open):(.98+.43*sq(cos(spin*2.1)))*(.65+.35*open);
-   p+=vec3(R(angle+(nearRing?1.:-.38)*t*.3)*vec2(distance,0.),nearRing?.025*sin(id*3.):.48*sin(id+t*1.3));
+   distance*=1.+(nearRing?.058:.084)*open*sin(2.*drift+spin);
+   p+=vec3(R(angle+(nearRing?.45:-.18)*drift)*vec2(distance,0.),nearRing?.036*sin(id*3.+drift):.48*sin(id+drift*1.3));
   }
  }
  p.xy=R(-1.28+1.43*(1.-exp(-t*1.12))+.165*t+.72*fly)*p.xy;
@@ -3677,12 +3724,12 @@ const frag=`#version 300 es
 precision highp float;
 in vec3 pos,nrm,st;
 in float layer;
-uniform float t;
+uniform float t, drift;
 out vec4 color;
 float ramp(float a,float b,float x){return smoothstep(a,b,x);}
 float beam(float x,float w){return exp(-x*x/(w*w));}
 vec3 room(vec3 r){
- float sweep=.11*sin(1.45*t);
+ float sweep=.14*sin(1.45*drift);
  float u=r.y+.34*r.x+.17*r.z+sweep;
  float w=r.x+.43*r.z-.2*r.y;
  float h=pow(max(0.,dot(r,normalize(vec3(-.74,.22,.62)))),7.);
@@ -3706,6 +3753,9 @@ void main(){
  float tints=.49+.32*sin(1.52*layer+st.x*3.45)+.15*st.y;
  vec3 sheen=mix(vec3(.92,.91,.995),vec3(1.16,.71,.785),tints);
  vec3 light=room(f)*sheen;
+ float pass=beam(pos.x-.46*pos.y+1.95-1.11*(drift-1.08),.21);
+ light+=vec3(1.,.79,.83)*pass*(.085+.48*edge+.22*edgeRoll);
+ if(bead)light+=vec3(1.,.88,.91)*.42*pow(.5+.5*sin(3.6*drift+layer*7.),6.);
  float occlusion=bead?1.:mix(.28,1.,ramp(.0,.80,st.x))*(1.-.39*ramp(.07,.985,-st.y));
  float line=abs(fract(19.*st.y+.19*sin(st.x*8.))-.5);
  float ribs=(1.-smoothstep(0.,.12+fwidth(line),line))*.068;
@@ -3737,7 +3787,9 @@ function render(canvas){
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
  gl.enable(gl.DEPTH_TEST);
  const time=gl.getUniformLocation(program,'t'),shape=gl.getUniformLocation(program,'aspect'),aim=gl.getUniformLocation(program,'aim');
- function draw(t,x,y){
+ const clock=gl.getUniformLocation(program,'drift');
+ function draw(t,x,y,elapsed){
+   gl.uniform1f(clock,elapsed);
   const max=Math.min(1.6,devicePixelRatio,2048/innerWidth,1440/innerHeight);
   const width=Math.floor(innerWidth*max),height=Math.floor(innerHeight*max);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
@@ -3770,7 +3822,31 @@ function run(manual=false){
   e.preventDefault();e.stopImmediatePropagation();finish()
  }
  current=finish;
- const timeout=setTimeout(finish,7600);
+ const timeout=setTimeout(finish,8900);
+ const track=root.querySelector('.bl-track'),fill=track.firstElementChild;
+ let target=0,progress=0,fadeAt=null;
+ fill.style.width='0%';track.setAttribute('aria-valuenow','0');
+ welcome.style.opacity='0';exit.style.opacity='1';
+ curtain.style.opacity='1';curtain.style.maskImage='';
+ function checkpoint(n){let set=false;return ()=>{if(!set&&!fin){set=true;target+=n}}}
+ const ready=checkpoint(34),buffered=checkpoint(16);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{...opt,once:true});else ready();
+ const essentials=[document.querySelector('.pose img'),document.querySelector('.typecast')];
+ for(const img of essentials){
+   const add=checkpoint(25);
+   if(img?.decode)img.decode().then(add,add);
+   else if(!img||img.complete)add();
+   else{img.addEventListener('load',add,opt);img.addEventListener('error',add,opt)}
+ }
+ if(!manual&&!conserve&&firstFilm&&!document.hidden){
+   firstFilm.addEventListener('loadedmetadata',buffered,opt);
+   firstFilm.addEventListener('error',buffered,opt);
+   primeFilm('media/cave.mp4');
+   if(firstFilm.readyState>=1||!firstFilm.hasAttribute('src'))buffered()
+ }else buffered();
+ // Safari can postpone preload until the first tap. Never block entry waiting for it.
+ const deadline=setTimeout(buffered,3380);
+ life.signal.addEventListener('abort',()=>clearTimeout(deadline));
  root.addEventListener('click',skip,opt);
  if(manual&&back?.matches(':focus-visible'))exit.focus({preventScroll:true});
  window.addEventListener('keydown',skip,{...opt,capture:true});
@@ -3782,10 +3858,24 @@ function run(manual=false){
  function draw(now){
   if(fin)return;
   if(start===undefined)start=now;
-  const t=(now-start)/1000;
-  px+=(goalX-px)*.082;py+=(goalY-py)*.082;
+  const age=(now-start)/1000;
+   // The centre holds its pose while petals continue to fold and beads orbit.
+   if(fadeAt===null&&age>=3.9&&((target>=100&&progress>99)||age>=5.8))fadeAt=age;
+   const t=fadeAt===null?2.36*(1-Math.exp(-Math.min(age,3.9)*.90))/(1-Math.exp(-3.9*.90)):2.36+(age-fadeAt)*.97;
+   // Show readiness and the remaining opening transition together, without jumping to 100% on a warm cache.
+   const stage=Math.min(target,12+88*S(.08,3.48,age));
+   progress+=(1-Math.exp(-Math.max(.008,age-(draw.last||0))*8))*(stage-progress);
+   draw.last=age;
+   if(progress>99)progress=100;
+   fill.style.width=progress+'%';track.setAttribute('aria-valuenow',Math.round(progress));
+   px+=(goalX-px)*.082;py+=(goalY-py)*.082;
   if(t>=3.8){finish();return}
-  paint?.(t,px,py);
+  paint?.(t,px+.19*Math.sin(age*1.43),py+.16*Math.cos(age*1.78),age);
+   if(!paint){
+     root.style.setProperty('--pearl',S(0,.75,t)*(1-S(2.65,3.66,t)));
+     root.style.setProperty('--angle',(-45*Math.exp(-1.12*age)+3.8*age)+'deg');
+     root.style.setProperty('--size',.48+.5*S(0,2.1,t)+.03*Math.sin(age*2.6)+.68*S(2.46,3.72,t))
+   }
   const a=S(0,.55,t),b=S(2.36,2.92,t),c=S(2.55,3.64,t);
   canvas.style.opacity=(.18+.82*a)*(1-S(3.09,3.68,t));
   welcome.style.opacity=S(.18,.96,t)*(1-b);
@@ -5658,7 +5748,7 @@ function mount(d,from,go){
  page.after(window.createWheel(d,go));
  window.styleMarks?.(d,page);
  window.styleFeatures?.(d,page,gallery);
- window.styleProduct?.(d,page,gallery);window.setupFlows?.(d,page);window.editionArt?.(d,page);
+ window.styleProduct?.(d,page,gallery);window.setupFlows?.(d,page);
  gallery.scrollTop=0;
  frame=lead.querySelector('.study-visual')||(lead.matches('.cinema')?lead:lead.querySelector('.project-front,.photo,.plate')||lead);
  if(!quiet.matches){
@@ -7920,10 +8010,10 @@ window.productDepth=productDepth;
  function product(d,head,front,prototypeActions,watch){
   const isWide=d.id==='porcelain', wrap=el('div','cut-demo'+(isWide?' landscape':'')),left=el('div','cut-context'),right=el('div','cut-path');
   const [parts,heading,copy]=products[d.id],info=window.replayNotes[d.id];
-  const v=el('video','cut-video'),device=el('div','cut-phone');
+  const v=window.useDemo(d.id)||el('video','cut-video'),device=el('div','cut-phone');
   v.playsInline=v.loop=v.muted=v.defaultMuted=true;
-  v.preload='none';v.width=isWide?3840:1500;v.height=isWide?1774:3248;
-  v.src=(window.embeddedAssets?'':'../')+'原型/'+d.id+'/demo.mp4';
+  v.setAttribute('webkit-playsinline','true');v.setAttribute('x5-playsinline','true');v.preload=matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'auto';v.width=isWide?3840:1500;v.height=isWide?1774:3248;
+  v.className='cut-video';if(!v.hasAttribute('src'))v.src=(window.embeddedAssets?'':'../')+'原型/'+d.id+'/demo.mp4';
   v.setAttribute('aria-label',d.title+' · 交互演示');
   const pause=button('cut-pause','播放',()=>{if(v.paused)v.play().catch(()=>{});else v.pause()});
   const update=()=>{pause.textContent=v.paused?'播放':'暂停';pause.classList.toggle('playing',!v.paused)};
@@ -8069,6 +8159,78 @@ function pathIndex(id,page){
  const pad=n=>String(n).padStart(2,'0');
  const intro = $('#home');
  const hasModal = () => dialogs.some(d => d.open);
+ const portable=matchMedia('(pointer:coarse)').matches;
+ // On touch screens the native lazy window can extend several screens beyond the viewport.
+ // Keep navigation to a film from starting downloads for every intervening section.
+ const homeQueue=new Set(), timers=new WeakMap();
+ function requestImage(img){
+   if(img.dataset.near){img.src=img.dataset.near;delete img.dataset.near}
+ }
+ const nearHome=new IntersectionObserver(changes=>{
+   for(const {target:img,isIntersecting} of changes){
+     if(isIntersecting)homeQueue.add(img);
+     else {homeQueue.delete(img);clearTimeout(timers.get(img))}
+   }
+   warmVisible()
+ },{rootMargin:'90px'});
+ function warmVisible(){
+   for(const img of homeQueue){
+     clearTimeout(timers.get(img));
+     timers.set(img,setTimeout(()=>{
+       if(hasModal()||!homeQueue.has(img)||document.hidden)return;
+       nearHome.unobserve(img);homeQueue.delete(img);requestImage(img)
+     },img.closest('.figure')?730:310))
+   }
+ }
+ for(const img of $$('img[data-near]'))portable?nearHome.observe(img):requestImage(img);
+ for(const target of dialogs)target.addEventListener('close',warmVisible);
+ document.addEventListener('visibilitychange',warmVisible);
+ // When the visitor skips directly to Works, queue the large decorative sheets until they return.
+ function loadAtlas(img){
+   if(!portable){img.src=img.dataset.atlas;return img.decode()}
+   return new Promise((resolve,reject)=>{
+     const attempt=()=>{
+       if(document.hidden||hasModal()||(scrollY>=innerHeight&&scrollY+innerHeight<document.documentElement.scrollHeight-260))return;
+       removeEventListener('scroll',attempt);
+       document.removeEventListener('visibilitychange',attempt);
+       for(const d of dialogs)d.removeEventListener('close',attempt);
+       img.src=img.dataset.atlas; img.decode().then(resolve,reject)
+     };
+     setTimeout(()=>{
+       addEventListener('scroll',attempt,{passive:true});
+       document.addEventListener('visibilitychange',attempt);
+       for(const d of dialogs)d.addEventListener('close',attempt);
+       attempt()
+     },img.classList.contains('wing-atlas')?8500:7900)
+   })
+ }
+ let clearDecoration=()=>{};
+ // Keep the player and native controls reachable while a slow connection fills the first buffer.
+ const spinners=new WeakMap();
+ const bufferEvents=['waiting','seeking','play','playing','canplay','pause','ended','error','emptied'];
+ for(const type of bufferEvents)document.addEventListener(type,e=>{
+   const v=e.target;
+   if(!(v instanceof HTMLVideoElement)||!v.closest('#gallery[open],#prototype-room[open]')||v.classList.contains('excerpt'))return;
+   const box=v.parentElement;
+   if(!box)return;
+   clearTimeout(spinners.get(v));
+   box.classList.remove('preparing-media');
+   if(!v.paused&&['waiting','seeking','play'].includes(type)&&v.readyState<3){
+     spinners.set(v,setTimeout(()=>{
+       if(v.isConnected&&!v.paused&&!v.error&&v.readyState<3)box.classList.add('preparing-media')
+     },460));
+   }
+ },true);
+ const nearStory=new IntersectionObserver(changes=>{
+   for(const {target:img,isIntersecting} of changes)if(isIntersecting){
+     nearStory.unobserve(img);requestImage(img)
+   }
+ },{root:gallery,rootMargin:'180px 0px'});
+ function storyImage(img,src){
+   if(!portable){img.src=src;return}
+   img.fetchPriority='low';img.dataset.near=src;nearStory.observe(img)
+ }
+
  const behavior = () => reduce.matches ? 'instant' : 'smooth';
  const jump = el => el.scrollIntoView({behavior:behavior(),block:'start'});
  const nav = $$('.jump a');
@@ -8080,7 +8242,7 @@ function pathIndex(id,page){
  const buffers=new Map(),requests=new Set();
  let sceneStart=null,stemIndex=0,ready=false;
  function loadStem(i){
-   if(i!==48&&(requests.size>=3||hasModal()||document.hidden))return;
+   if(i!==48&&(requests.size>=(portable?1:3)||hasModal()||document.hidden||portable&&scrollY>=innerHeight))return;
    if(i<1||i>48||buffers.has(i)||requests.has(i))return;
    const img=new Image();requests.add(i);
    img.fetchPriority=i===48?'auto':'low';img.src=asset('assets/tendril/'+pad(i)+'.webp');
@@ -8117,7 +8279,8 @@ function pathIndex(id,page){
    for(const b of flock){b.node.dataset.state='outside';b.g.clearRect(0,0,384,384);b.last=-1}
    warmup()
  }
- strip.decode().then(()=>{
+ const wingsLoaded=loadAtlas(strip);
+ wingsLoaded.then(()=>{
    // Upload the wings while their canvases are hidden. No first-use texture allocation in the flight.
    for(const b of flock){pose(b,0)}
    ready=true;wake()
@@ -8154,7 +8317,7 @@ function pathIndex(id,page){
  let hover=null,petalsReady=false,position=null,lastBud=0;
  function measure(){stage.width=signature.clientWidth;stage.height=signature.clientHeight}
  measure();new ResizeObserver(measure).observe(signature);
- flowerStrip.decode().then(()=>{petalsReady=true}).catch(()=>{});
+ loadAtlas(flowerStrip).then(()=>{petalsReady=true}).catch(()=>{});
  function closest(x,y){
    let min=31*31,hit=null;
    for(const path of garden){
@@ -8751,7 +8914,7 @@ for(const link of end.querySelectorAll('a,button')){
 }
 end.addEventListener('pointerleave',()=>flyTo(end.querySelector('h2')));
 end.addEventListener('focusout',e=>{if(!end.contains(e.relatedTarget))flyTo(end.querySelector('h2'))});
-strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observe(end)}).catch(()=>{});
+wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observe(end)}).catch(()=>{});
 
 
  const toolButtons=$$('.skills ul button'),toolNote=$('.tool-note'),resource=$('.tool-note button');
@@ -8797,7 +8960,8 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
     audition=null;
     clearTimeout(timer);art.classList.remove('playing-print');
     if(clip){
-       clip.pause();
+       clip.pause();clip.removeAttribute('src');clip.load();clip.remove();
+       art.querySelector('.preview-line')?.remove();
        clip.getAnimations().forEach(a=>a.cancel());
        const line=art.querySelector('.preview-line');
        if(line)line.getAnimations().forEach(a=>a.cancel());
@@ -9023,6 +9187,10 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
 
  function showSection(i,replace=false,restore=false,mode='grid'){
    stopPreview();cat=i;work=0;
+   const nextFilm=i!==4&&entries[i][0]?.films?.[0]?.name;
+   if(movie.dataset.primed&&movie.dataset.primed!==filmRoot+nextFilm)stopVideo();
+   if(nextFilm&&!gallery.open)window.primeFilm(filmRoot+nextFilm);
+   window.prepareDemo(entries[i][0]?.product&&!gallery.open?entries[i][0].id:null);
    const heading=$('#category'),number=document.createElement('i');number.textContent=pad(i+1);
    shelf.dataset.kind=i===4?'prints':'screen';heading.replaceChildren(number,document.createTextNode(categories[i]));
    $('.more span').textContent=categories[(i+1)%entries.length];
@@ -9077,10 +9245,15 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
         {duration:460,delay:36*j,easing:easeOut,fill:'backwards'})
    });
  }
- function stopVideo(){
+ function stopVideo(keep=''){
+   nearStory.disconnect();clearDecoration();
    videoObserver.disconnect();
    for(const v of gallery.querySelectorAll('video')){
+     clearTimeout(spinners.get(v));v.parentElement.classList.remove('preparing-media');
      if(!v.hasAttribute('src'))continue;
+     const same=keep&&v.dataset.primed===keep&&!v.error;
+     delete v.dataset.primed;
+     if(same)continue;
      delete v.dataset.resume;v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load()
    }
  }
@@ -9090,7 +9263,7 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
    fig.className='plate';button.type='button';button.className='photo';
    img.alt=title;img.decoding='async';
    if(d.sizes?.[n]) [img.width,img.height]=d.sizes[n];
-   img.loading='lazy';img.src=url(d.images[n]);
+   img.loading='lazy';storyImage(img,url(d.images[n]));
    button.setAttribute('aria-label','放大查看 '+title);
    button.append(img);fig.append(button);
    fig.dataset.plate=n;
@@ -9180,7 +9353,7 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
     const caption=n&&!reuse?document.createElement('figcaption'):cinema.querySelector('figcaption');
     fig.className='cinema';fig.hidden=false;
     if(n&&!reuse)fig.append(v,caption);
-    v.hidden=false;v.controls=true;v.defaultMuted=v.muted=true;v.playsInline=true;v.preload='metadata';
+    v.hidden=false;v.controls=true;v.defaultMuted=v.muted=true;v.playsInline=true;v.preload=!reduce.matches&&(reuse||n===0&&d.id!=='ink')?'auto':'metadata';
     v.width=f.width;v.height=f.height;v.style.aspectRatio=f.width+' / '+f.height;
     v.poster=asset('assets/stills/'+f.name.replace('.mp4','.webp'));
     v.setAttribute('aria-label',f.label);
@@ -9188,7 +9361,7 @@ strip.decode().then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).obs
       if(!v.hasAttribute('src'))return;
       caption.hidden=false;time.textContent='请检查网络连接后重试 · '+f.name;
     };
-    v.setAttribute('webkit-playsinline','true');v.setAttribute('x5-playsinline','true');v.src=filmRoot+f.name;
+    v.setAttribute('webkit-playsinline','true');v.setAttribute('x5-playsinline','true');if(v.getAttribute('src')!==filmRoot+f.name||v.error)v.src=filmRoot+f.name;
     const time=document.createElement('span'),seconds=Math.round(f.seconds);
     time.textContent=f.width+' × '+f.height+'　'+pad(Math.floor(seconds/60))+':'+pad(seconds%60);
     caption.replaceChildren(time);caption.hidden=true;
@@ -9607,7 +9780,7 @@ installContact();
    const screen=group('trial-screen'),[heading,text]=trials[d.id];
    const meta=group('trial-notes',node('h3','',heading),node('p','',text));
    const iframe=document.createElement('iframe');iframe.title=d.title+' · 交互原型';iframe.hidden=true;
-   const movie=document.createElement('video');movie.muted=movie.loop=movie.playsInline=true;movie.hidden=true;movie.setAttribute('aria-label',d.title+'操作录屏');
+   const movie=document.createElement('video');movie.setAttribute('webkit-playsinline','true');movie.setAttribute('x5-playsinline','true');movie.preload='auto';movie.defaultMuted=movie.muted=movie.loop=movie.playsInline=true;movie.hidden=true;movie.setAttribute('aria-label',d.title+'操作录屏');
    const play=node('button','trial-play','播放');play.type='button';
    const seek=node('input','trial-scrub');seek.type='range';seek.min=0;seek.max=1;seek.step=.01;seek.value=0;seek.setAttribute('aria-label','播放位置');
    const now=node('output','trial-time','00:00'),bar2=group('trial-transport',play,seek,now);
@@ -9680,7 +9853,7 @@ installContact();
    if(d.product){
      const art=node('button','project-front'), img=new Image(3840,2160);
      art.type='button';art.setAttribute('aria-label','放大项目首页 '+book(d));
-     img.src=url(d.entryArt);img.className='product-cover';img.alt=book(d)+' 项目首页';
+     storyImage(img,url(d.entryArt));img.className='product-cover';img.alt=book(d)+' 项目首页';
      art.append(img);
      art.onclick=()=>{
        openPlate(d,-1,art.getBoundingClientRect());
@@ -9801,7 +9974,8 @@ installContact();
    gallery.style.setProperty('--read',end?Math.min(1,Math.max(0,gallery.scrollTop/end)):0)
  },{passive:true});
  function story(d){
-   stopVideo();gallery.dataset.id=d.id;
+   if(!d.product)window.prepareDemo(null);
+   stopVideo(d.films?.length&&d.id!=='ink'?filmRoot+d.films[0].name:'');gallery.dataset.id=d.id;
    gallery.classList.toggle('dossier',!!d.sections);
    gallery.style.setProperty('--read',0);
    if(d.primary){dossier(d);return}
@@ -9890,6 +10064,29 @@ installContact();
      if(target){view(target.k,true,target.c);setLocation('art',true)}
    });
    window.detailNotes(d,page,n=>plate(d,n),i=>film(d,i,true),prototypeActions,videoObserver);
+   const featured=page.querySelector('video.cut-video,figure.cinema:not([hidden]) video[src]');
+   if(portable&&featured&&!reduce.matches&&!featured.paused){
+     // Protect the first uninterrupted seconds of playback from the large decorative textures.
+     const life=new AbortController(), opts={signal:life.signal};
+     const decorate=()=>{
+       clearDecoration();
+       if(gallery.open&&gallery.dataset.id===d.id&&featured.isConnected)window.editionArt?.(d,page)
+     };
+     const timer=setTimeout(decorate,45000);
+     clearDecoration=()=>{life.abort();clearTimeout(timer);clearDecoration=()=>{}};
+     const check=()=>{
+       const ranges=featured.buffered,now=featured.currentTime;
+       for(let k=0;k<ranges.length;k++)if(ranges.start(k)<=now&&ranges.end(k)-now>=Math.min(6,featured.duration-now-.1)){
+         decorate();break
+       }
+     };
+     featured.addEventListener('progress',check,opts);
+     featured.addEventListener('playing',check,opts);
+     featured.addEventListener('error',decorate,opts);
+     featured.addEventListener('pause',decorate,opts);
+     gallery.addEventListener('scroll',()=>{if(gallery.scrollTop>100)decorate()},opts);
+     check()
+   }else window.editionArt?.(d,page);
    setChapters(d);
    addWorkSections(d);
    if(panel==='ip')jumpToPlate(0,'instant');
@@ -9916,6 +10113,7 @@ installContact();
    document.title=categories[cat]+' · Qi Jiatong';
  }
  function closeShelf(){
+   window.prepareDemo(null);
    closePhoto();
    stopPreview();if(shelf.open)shelf.close();
    document.title=siteTitle;wake();
