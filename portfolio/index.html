@@ -8191,6 +8191,11 @@ function pathIndex(id,page){
    return new Promise((resolve,reject)=>{
      const attempt=()=>{
        if(document.hidden||hasModal()||(scrollY>=innerHeight&&scrollY+innerHeight<document.documentElement.scrollHeight-260))return;
+       if(!document.getElementById('prologue').hidden||(!document.querySelector('.pose img').complete&&performance.now()<15500)){
+         clearTimeout(img.resume);
+         img.resume=setTimeout(attempt,500);return
+       }
+       clearTimeout(img.resume);
        removeEventListener('scroll',attempt);
        document.removeEventListener('visibilitychange',attempt);
        for(const d of dialogs)d.removeEventListener('close',attempt);
@@ -8221,9 +8226,18 @@ function pathIndex(id,page){
      },460));
    }
  },true);
+ let holdStory=false;
+ const deferredPlates=new Set();
+ function releasePlates(){
+   holdStory=false;
+   for(const img of deferredPlates)if(img.isConnected)nearStory.observe(img);
+   deferredPlates.clear()
+ }
  const nearStory=new IntersectionObserver(changes=>{
    for(const {target:img,isIntersecting} of changes)if(isIntersecting){
-     nearStory.unobserve(img);requestImage(img)
+     nearStory.unobserve(img);
+     if(holdStory)deferredPlates.add(img);
+     else requestImage(img)
    }
  },{root:gallery,rootMargin:'180px 0px'});
  function storyImage(img,src){
@@ -8245,7 +8259,7 @@ function pathIndex(id,page){
    if(i!==48&&(requests.size>=(portable?1:3)||hasModal()||document.hidden||portable&&scrollY>=innerHeight))return;
    if(i<1||i>48||buffers.has(i)||requests.has(i))return;
    const img=new Image();requests.add(i);
-   img.fetchPriority=i===48?'auto':'low';img.src=asset('assets/tendril/'+pad(i)+'.webp');
+   img.fetchPriority=i===48&&!portable?'auto':'low';img.src=asset('assets/tendril/'+pad(i)+'.webp');
    img.decode().then(()=>{
      requests.delete(i);
      if(i>stemIndex||i===48)buffers.set(i,img);
@@ -8253,6 +8267,11 @@ function pathIndex(id,page){
    }).catch(()=>requests.delete(i))
  }
  function warmup(){
+   if(portable&&!document.querySelector('.pose img').complete){
+      document.querySelector('.pose img').addEventListener('load',()=>loadStem(48),{once:true});
+      document.querySelector('.pose img').addEventListener('error',()=>loadStem(48),{once:true});
+      return
+   }
    loadStem(48);
    if(!reduce.matches)for(let i=1;i<=9;i++)loadStem(i)
  }
@@ -9185,6 +9204,15 @@ wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observ
     gallery.scrollTo({top:target.getBoundingClientRect().top-gallery.getBoundingClientRect().top+gallery.scrollTop-gallery.querySelector('.top-photo').offsetHeight-26,behavior:motion})
  }
 
+ // Let a fast tap on the first cover go directly to the player instead of queuing the entire collection.
+ let coverTimer;
+ function remainingCovers(){
+   clearTimeout(coverTimer);
+   if(!shelf.open||gallery.open)return;
+   list.querySelectorAll('img[data-near]').forEach(requestImage)
+ }
+ gallery.addEventListener('close',remainingCovers);
+ shelf.addEventListener('scroll',()=>{if(shelf.scrollTop>24)remainingCovers()},{passive:true});
  function showSection(i,replace=false,restore=false,mode='grid'){
    stopPreview();cat=i;work=0;
    const nextFilm=i!==4&&entries[i][0]?.films?.[0]?.name;
@@ -9202,7 +9230,12 @@ wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observ
      part.dataset.shape=d.shape||'landscape';
      art.setAttribute('aria-label','查看作品《'+d.title+'》');
      select('.hover-title').append(node('span','',book(d)));
-     const cover=new Image();cover.loading='lazy';cover.alt=d.series?d.notes[d.series[0]]:book(d);cover.src=d.shape==='portrait'?url(d.images[d.series?.[0]??d.cover??0]):window.exhibitArt[d.id][0];art.append(cover);
+     const cover=new Image();cover.loading='lazy';cover.alt=d.series?d.notes[d.series[0]]:book(d);const src=d.shape==='portrait'?url(d.images[d.series?.[0]??d.cover??0]):window.exhibitArt[d.id][0];
+     if(portable&&i!==4&&k>0){
+       cover.dataset.near=src;
+       cover.fetchPriority='low'
+     }else cover.src=src;
+     art.append(cover);
      connectPrint(art,d.id==='ink'?{...d,source:d.films[0].name}:d);
      const date=select('.edition-date');date.dateTime=d.date.replace('.','-');date.textContent=d.date;date.title='作品版本月份';
      if(d.series){
@@ -9238,6 +9271,14 @@ wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observ
    setTypes(i);
    layout(mode);
    if(!shelf.open)shelf.showModal();
+   clearTimeout(coverTimer);
+   if(portable&&i!==4){
+     const lead=list.querySelector('.painting img');
+     const ready=()=>{if(lead.isConnected&&shelf.open&&!gallery.open)remainingCovers()};
+     coverTimer=setTimeout(remainingCovers,1350);
+     if(lead?.complete)ready();
+     else lead?.addEventListener('load',ready,{once:true})
+   }
    shelf.scrollTop=0;$('.collection-top .leave').focus({preventScroll:true});
    if(!restore)setLocation('works',replace);
    if(!restore&&!reduce.matches)Array.from(list.children).forEach((card,j)=>{
@@ -9246,7 +9287,7 @@ wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observ
    });
  }
  function stopVideo(keep=''){
-   nearStory.disconnect();clearDecoration();
+   nearStory.disconnect();clearDecoration();holdStory=false;deferredPlates.clear();
    videoObserver.disconnect();
    for(const v of gallery.querySelectorAll('video')){
      clearTimeout(spinners.get(v));v.parentElement.classList.remove('preparing-media');
@@ -9355,7 +9396,9 @@ wingsLoaded.then(()=>{new ResizeObserver(()=>{origin=null;flyTo(marked)}).observ
     if(n&&!reuse)fig.append(v,caption);
     v.hidden=false;v.controls=true;v.defaultMuted=v.muted=true;v.playsInline=true;v.preload=!reduce.matches&&(reuse||n===0&&d.id!=='ink')?'auto':'metadata';
     v.width=f.width;v.height=f.height;v.style.aspectRatio=f.width+' / '+f.height;
-    v.poster=asset('assets/stills/'+f.name.replace('.mp4','.webp'));
+    const cover=portable&&n===0&&d.id!=='ink'&&window.exhibitArt[d.id]?.[0];
+    // Reuse the full-width cover already fetched by the collection until the native player has a frame.
+    v.poster=cover||asset('assets/stills/'+f.name.replace('.mp4','.webp'));
     v.setAttribute('aria-label',f.label);
     v.onerror=()=>{
       if(!v.hasAttribute('src'))return;
@@ -10069,11 +10112,17 @@ installContact();
      // Protect the first uninterrupted seconds of playback from the large decorative textures.
      const life=new AbortController(), opts={signal:life.signal};
      const decorate=()=>{
-       clearDecoration();
+       clearDecoration();releasePlates();
        if(gallery.open&&gallery.dataset.id===d.id&&featured.isConnected)window.editionArt?.(d,page)
      };
-     const timer=setTimeout(decorate,45000);
-     clearDecoration=()=>{life.abort();clearTimeout(timer);clearDecoration=()=>{}};
+     holdStory=true;
+     const onPlay=()=>{check();releasePlates()};
+     featured.addEventListener('playing',onPlay,{once:true,signal:life.signal});
+     // Unlock the rest of the page even if autoplay is blocked by the webview.
+     const reveal=setTimeout(releasePlates,featured.paused?400:16000);
+     life.signal.addEventListener('abort',()=>clearTimeout(reveal));
+     featured.play().catch(()=>{if(!life.signal.aborted)releasePlates()});
+     clearDecoration=()=>{life.abort();clearDecoration=()=>{}};
      const check=()=>{
        const ranges=featured.buffered,now=featured.currentTime;
        for(let k=0;k<ranges.length;k++)if(ranges.start(k)<=now&&ranges.end(k)-now>=Math.min(6,featured.duration-now-.1)){
@@ -10081,10 +10130,10 @@ installContact();
        }
      };
      featured.addEventListener('progress',check,opts);
-     featured.addEventListener('playing',check,opts);
+     
      featured.addEventListener('error',decorate,opts);
      featured.addEventListener('pause',decorate,opts);
-     gallery.addEventListener('scroll',()=>{if(gallery.scrollTop>100)decorate()},opts);
+     gallery.addEventListener('scroll',()=>{if(gallery.scrollTop>32)decorate()},opts);
      check()
    }else window.editionArt?.(d,page);
    setChapters(d);
