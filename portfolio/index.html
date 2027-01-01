@@ -208,7 +208,8 @@ function render(canvas){
  const clock=gl.getUniformLocation(program,'drift');
  function draw(t,x,y,elapsed){
    gl.uniform1f(clock,elapsed);
-  const max=Math.min(lite?1.32:1.6,devicePixelRatio,2048/innerWidth,1440/innerHeight);
+  if(light)draw.economy=true;
+  const max=draw.economy?Math.min(devicePixelRatio,1.2,1440/innerWidth,960/innerHeight):Math.min(lite?1.32:1.6,devicePixelRatio,2048/innerWidth,1440/innerHeight);
   const width=Math.floor(innerWidth*max),height=Math.floor(innerHeight*max);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
   gl.uniform1f(shape,width/height);gl.uniform2f(aim,x,-y);gl.uniform1f(time,t);
@@ -219,9 +220,44 @@ function render(canvas){
  return draw
 }
 let current=null;
+// Sample real frame gaps once per display refresh, shared by all renderers.
+// A single late frame, tab switch or idle gap must not toggle the scene.
+let lastSample=0,debt=0,lastLate=0,light=false;
+function budget(on){
+ if(light===on)return;
+ light=on;
+ document.documentElement.classList.toggle('light-drawing',on)
+}
+function sample(now){
+ if(now<=lastSample||document.hidden)return;
+ const gap=now-lastSample;lastSample=now;
+ if(gap>1000){debt=0;return}
+ debt=Math.max(0,debt-gap*.08);
+ if(gap>28){
+   debt+=Math.min(85,gap-17);lastLate=now;
+   if(debt>105)budget(true)
+ }else if(light&&now-lastLate>5500&&debt<10)budget(false)
+}
+document.addEventListener('visibilitychange',()=>{lastSample=0;debt=0;lastLate=performance.now()});
+const movieStats=new WeakMap();
+document.addEventListener('timeupdate',e=>{
+ const v=e.target;
+ if(v.tagName!=='VIDEO'||v.paused||document.hidden||!v.getVideoPlaybackQuality||!v.closest('#gallery[open]'))return;
+ const q=v.getVideoPlaybackQuality(),old=movieStats.get(v);
+ if(!old||q.totalVideoFrames<old.totalVideoFrames){movieStats.set(v,q);return}
+ const frames=q.totalVideoFrames-old.totalVideoFrames;
+ if(frames<15)return;
+ movieStats.set(v,q);
+ const now=performance.now();
+ if(q.droppedVideoFrames-old.droppedVideoFrames>=Math.max(2,.07*frames)){
+   lastLate=now;budget(true)
+ }else if(light&&now-lastLate>5500)budget(false)
+},true);
 // Keep a fractional deadline. Rounding a fixed millisecond delay to the next
 // refresh makes 60 Hz motion fall to 30 Hz even on a slightly late frame.
 window.frameDue=function(owner,now,hz){
+ sample(now);
+ if(light)hz=Math.min(hz,60);
  const step=1000/hz, next=owner.due;
  if(next!=null&&now+.85<next)return false;
  owner.due=next!=null&&now-next<step*.85 ? next+step : now+step;
@@ -280,7 +316,7 @@ function run(manual=false){
   if(start===undefined)start=now;
   if(!window.frameDue(draw,now,lite?60:120)){frame=requestAnimationFrame(draw);return}
   const elapsed=(now-start)/1000;
-  const delta=Math.min(.05,Math.max(0,elapsed-(draw.elapsed||0)));
+  const delta=Math.min(light ? .085 : .05,Math.max(0,elapsed-(draw.elapsed||0)));
   draw.elapsed=elapsed;
   const age=(draw.last||0)+delta;
    
@@ -5200,14 +5236,18 @@ const beamGL=()=>{
  gl.useProgram(p);const state=gl.getUniformLocation(p,'state');
  function fit(){
    if(shafts.hidden)return;
-   const scale=Math.min(1,540/shafts.clientWidth);
+   const scale=Math.min(1,(document.documentElement.classList.contains('light-drawing')?310:540)/shafts.clientWidth);
    const w=Math.max(1,Math.floor(shafts.clientWidth*scale)),h=Math.max(1,Math.floor(shafts.clientHeight*scale));
    if(shafts.width===w&&shafts.height===h)return;
    shafts.width=w;shafts.height=h;
    gl.viewport(0,0,shafts.width,shafts.height)
  }
  fit();window.addEventListener('resize',fit);new ResizeObserver(fit).observe(shafts);
- return time=>{gl.uniform4f(state,time,shafts.width/shafts.height,px-.5,py-.5);gl.drawArrays(gl.TRIANGLES,0,3)}
+ let saving=document.documentElement.classList.contains('light-drawing');
+ return time=>{
+   const low=document.documentElement.classList.contains('light-drawing');
+   if(low!==saving){saving=low;fit()}
+   gl.uniform4f(state,time,shafts.width/shafts.height,px-.5,py-.5);gl.drawArrays(gl.TRIANGLES,0,3)}
 };
 let illuminate;
 let triedLight=portable;shafts.classList.add('diffuse');
@@ -5229,7 +5269,7 @@ let glowRaf=0;
 function shine(){
  cancelAnimationFrame(glowRaf);shafts.hidden=!inHero||document.hidden||hasModal()||!veil.hidden;
  if(shafts.hidden)return;
- if(!triedLight){
+ if(!triedLight&&!document.documentElement.classList.contains('light-drawing')){
    triedLight=true;
    shafts.classList.remove('diffuse');
    try{illuminate=beamGL()}catch{}
@@ -11944,6 +11984,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #home .pearl span{display:block;width:100%;height:100%;background:linear-gradient(110deg,transparent 29%,#e7effb12 40%,#ffe3e544 50%,#e9f0ff12 56%,transparent 73%)}
 #home .pearl.lustre span{will-change:transform}
 #haze[hidden]{display:none!important}
+/* Only trim peripheral compositing work. Leave project media and controls intact. */
+.light-drawing #gallery .atmosphere .flurry:nth-child(even){display:none}
+.light-drawing #gallery .atmosphere :is(.near,.far){filter:none}
+.light-drawing #home .pearl,.light-drawing #gallery .atmosphere .far{visibility:hidden}
+.light-drawing #home .fly{filter:none}
+.light-drawing #haze.diffuse{mix-blend-mode:normal}
+
 @media (prefers-reduced-motion:no-preference) and (min-width:850px){
  .silver-shoot{animation:leafDrift 6.8s ease-in-out infinite alternate}
  .silver-shoot+.silver-shoot{animation-delay:-3.7s;animation-duration:8s}
@@ -12059,7 +12106,7 @@ html:has(dialog[open]) #home :is(.leaf-arrow path,.foil i,.foil b){animation-pla
      s.timer=setTimeout(()=>{if(v.readyState<3)offer(v,s)},repeated?550:2450)
    }else if(s&&(e.type==='playing'||e.type==='pause'||e.type==='seeking'||e.type==='error')){
       clearTimeout(s.timer);clearTimeout(s.hide);
-      s.hide=setTimeout(()=>{if(!s.controller&&s.btn){s.btn.remove();s.btn=null}},e.type==='playing'?2600:0)
+      if(!s.controller&&s.btn){s.btn.remove();s.btn=null}
    }
  }
  for(const event of ['play','playing','waiting','error','pause','loadstart','seeking','emptied'])gallery.addEventListener(event,watch,true);
